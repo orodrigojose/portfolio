@@ -94,28 +94,37 @@ const structuredData = {
     <Footer />
 
     <script>
+      let revealObserver: IntersectionObserver | undefined;
+
       const initReveal = () => {
-        const observerOptions = {
-          root: null,
-          rootMargin: "0px",
-          threshold: 0.1,
-        };
+        revealObserver?.disconnect();
+        if (!("IntersectionObserver" in window) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        if (CSS.supports("animation-timeline: view()") && CSS.supports("animation-range: entry 0px entry 128px")) return;
+
+        const viewportBottom = document.documentElement.clientHeight;
+        const targets = Array.from(document.querySelectorAll(".reveal")).filter(
+          (element) => element.getBoundingClientRect().top >= viewportBottom,
+        );
 
         const observer = new IntersectionObserver((entries) => {
-          entries.forEach((entry) => {
-            if (entry.isIntersecting) {
-              entry.target.classList.add("active");
-            }
-          });
-        }, observerOptions);
+          for (const { isIntersecting, target } of entries) {
+            if (!isIntersecting) continue;
 
-        const revealElements = document.querySelectorAll(".reveal");
-        revealElements.forEach((el) => observer.observe(el));
+            target.classList.remove("reveal-pending");
+            target.classList.add("reveal-active");
+            observer.unobserve(target);
+          }
+        }, { rootMargin: "0px 0px -6% 0px" });
+
+        for (const target of targets) {
+          target.classList.add("reveal-pending");
+          observer.observe(target);
+        }
+        revealObserver = observer;
       };
 
+      document.addEventListener("astro:before-swap", () => revealObserver?.disconnect());
       document.addEventListener("astro:page-load", initReveal);
-      // Fallback for initial load
-      document.addEventListener("DOMContentLoaded", initReveal);
     </script>
   </body>
 </html>
@@ -178,11 +187,6 @@ const structuredData = {
       animation-duration: 0.01ms !important;
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
-    }
-
-    .reveal {
-      filter: none;
-      transform: none;
     }
 
     ::view-transition-old(page-content),
