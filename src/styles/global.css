@@ -29,25 +29,49 @@
     box-shadow: 0 0 10px var(--hacking-green);
   }
 
-  .reveal {
-    position: relative;
-  }
-
+  .reveal,
   .reveal-heading {
-    --reveal-x: -12px;
-    --reveal-y: 0px;
-    --reveal-distance: 96px;
+    position: relative;
   }
 
   @media (prefers-reduced-motion: no-preference) {
     .reveal-pending:not(:focus-within) {
       opacity: 0;
-      transform: translate(var(--reveal-x, 0px), var(--reveal-y, 18px)) scale(var(--reveal-scale, 1));
+      transform: translateY(var(--reveal-y, 18px)) scale(var(--reveal-scale, 1));
+    }
+
+    [data-section-reveal].reveal-pending:not(:focus-within) {
+      transform: translateY(28px);
     }
 
     .reveal-active {
       transition: opacity 550ms ease, transform 650ms cubic-bezier(0.16, 1, 0.3, 1);
       transition-delay: var(--reveal-delay, 0ms);
+    }
+
+    .reveal-heading h2 {
+      overflow: clip;
+    }
+
+    .reveal-heading h2 > span {
+      display: block;
+    }
+
+    [data-section-reveal].reveal-pending:not(:focus-within) .reveal-heading h2 > span {
+      transform: translateY(105%);
+    }
+
+    [data-section-reveal].reveal-active .reveal-heading h2 > span {
+      transition: transform 680ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    [data-section-reveal].reveal-pending:not(:focus-within) .reveal-heading > svg {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+
+    [data-section-reveal].reveal-active .reveal-heading > svg {
+      transition: opacity 420ms ease 120ms, transform 540ms cubic-bezier(0.16, 1, 0.3, 1) 120ms;
     }
 
     .reveal-heading::after {
@@ -63,8 +87,8 @@
       opacity: 0;
     }
 
-    .reveal-heading.reveal-active::after {
-      animation: reveal-scan 850ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    [data-section-reveal].reveal-active .reveal-heading::after {
+      animation: reveal-scan 850ms cubic-bezier(0.16, 1, 0.3, 1) 80ms both;
     }
 
     @keyframes reveal-scan {
@@ -73,7 +97,23 @@
       100% { opacity: 0; transform: scaleX(1); }
     }
 
+    .scroll-icon[data-scroll-fallback] {
+      animation: icon-rise 104ms ease-out both paused;
+      animation-delay: calc(var(--icon-order, 0) * 12ms - var(--scroll-time, 0ms));
+    }
+
+    @keyframes icon-rise {
+      from { opacity: 0; translate: 0 9px; scale: 0.86; }
+      to { opacity: 1; translate: none; scale: none; }
+    }
+
     @supports (animation-timeline: view()) and (animation-range: entry 0px entry 128px) {
+      .landing .scroll-icon {
+        animation: icon-rise 1ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+        animation-timeline: view(block 0px 12%);
+        animation-range: entry calc(var(--icon-order, 0) * 12px) entry calc(104px + var(--icon-order, 0) * 12px);
+      }
+
       .landing .reveal:not(:focus-within) {
         animation: scroll-reveal 1ms cubic-bezier(0.25, 0.65, 0.32, 1) both;
         animation-timeline: view();
@@ -81,20 +121,10 @@
           entry calc(var(--reveal-distance, 128px) + var(--reveal-offset, 0px));
       }
 
-      .landing .reveal-heading {
-        view-timeline-name: --heading-scroll;
-      }
-
-      .landing .reveal-heading::after {
-        animation: reveal-scan 1ms linear both;
-        animation-timeline: --heading-scroll;
-        animation-range: entry 20px entry 140px;
-      }
-
       @keyframes scroll-reveal {
         from {
           opacity: 0.4;
-          translate: var(--reveal-x, 0px) var(--reveal-y, 18px);
+          translate: 0 var(--reveal-y, 18px);
           scale: var(--reveal-scale, 1);
         }
         to {
@@ -103,6 +133,7 @@
           scale: none;
         }
       }
+
     }
   }
 

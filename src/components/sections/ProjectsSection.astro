@@ -47,16 +47,16 @@ const projects: Iproject[] = [
 ];
 ---
 
-<section class="text-gray-50 mt-15 flex flex-col">
-  <div class="reveal reveal-heading text-2xl text-medium items-center flex gap-4">
-    <h2>Projects</h2>
+<section class="text-gray-50 mt-15 flex flex-col" data-section-reveal>
+  <div class="reveal-heading text-2xl text-medium items-center flex gap-4">
+    <h2><span>Projects</span></h2>
     <Icon name="mdi:code" />
   </div>
   <div
-    class="py-4 w-full grid place-items-center grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 grid-flow-row-dense gap-4"
+    class="grid w-full grid-cols-1 gap-5 py-4 sm:grid-cols-2"
   >
     {projects.map((project, index) => (
-      <div class="reveal project-reveal w-full" style={`--reveal-delay: ${index * 70}ms; --reveal-offset: ${index * 16}px`}>
+      <div class="reveal project-reveal w-full" style={`--reveal-delay: ${(index % 2) * 70}ms; --reveal-offset: ${(index % 2) * 16}px`}>
         <ProjectCard {...project} />
       </div>
     ))}

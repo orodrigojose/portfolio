@@ -94,17 +94,24 @@ const structuredData = {
     <Footer />
 
     <script>
+      import { trackScrollEntries } from "../lib/scroll-fallback";
+
       let revealObserver: IntersectionObserver | undefined;
+      let stopScrollFallback: (() => void) | undefined;
 
       const initReveal = () => {
         revealObserver?.disconnect();
+        stopScrollFallback?.();
+        const supportsScrollTimeline = CSS.supports("animation-timeline: view()")
+          && CSS.supports("animation-range: entry 0px entry 128px");
+        stopScrollFallback = supportsScrollTimeline ? undefined : trackScrollEntries();
         if (!("IntersectionObserver" in window) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-        if (CSS.supports("animation-timeline: view()") && CSS.supports("animation-range: entry 0px entry 128px")) return;
-
+        const selector = supportsScrollTimeline ? "[data-section-reveal]" : "[data-section-reveal], .reveal";
         const viewportBottom = document.documentElement.clientHeight;
-        const targets = Array.from(document.querySelectorAll(".reveal")).filter(
+        const targets = Array.from(document.querySelectorAll(selector)).filter(
           (element) => element.getBoundingClientRect().top >= viewportBottom,
         );
+        if (!targets.length) return;
 
         const observer = new IntersectionObserver((entries) => {
           for (const { isIntersecting, target } of entries) {
@@ -114,7 +121,7 @@ const structuredData = {
             target.classList.add("reveal-active");
             observer.unobserve(target);
           }
-        }, { rootMargin: "0px 0px -6% 0px" });
+        }, { rootMargin: `0px 0px -${Math.round(viewportBottom * 0.14)}px 0px` });
 
         for (const target of targets) {
           target.classList.add("reveal-pending");
@@ -123,7 +130,11 @@ const structuredData = {
         revealObserver = observer;
       };
 
-      document.addEventListener("astro:before-swap", () => revealObserver?.disconnect());
+      document.addEventListener("astro:before-swap", () => {
+        revealObserver?.disconnect();
+        stopScrollFallback?.();
+        stopScrollFallback = undefined;
+      });
       document.addEventListener("astro:page-load", initReveal);
     </script>
   </body>
