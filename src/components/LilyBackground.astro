@@ -1,0 +1,275 @@
+<lily-background aria-hidden="true">
+  <canvas></canvas>
+</lily-background>
+
+<style>
+  lily-background {
+    position: absolute;
+    inset: 0;
+    display: block;
+    overflow: hidden;
+    pointer-events: none;
+    background: radial-gradient(ellipse at 78% 41%, #ffffff14 0%, transparent 59%);
+  }
+
+  canvas {
+    position: absolute;
+    top: 50%;
+    right: -1%;
+    width: min(56%, 34rem);
+    aspect-ratio: 1;
+    transform: translateY(-50%);
+    mask-image: linear-gradient(to right, transparent, black 19%);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) and (animation-range: exit 0% exit 100%) {
+      canvas {
+        animation: lily-scroll 1ms linear both;
+        animation-timeline: --hero-scroll;
+        animation-range: exit 0% exit 100%;
+      }
+    }
+
+    @keyframes lily-scroll {
+      from { translate: 0 0; }
+      to { translate: 0 clamp(1.5rem, 4vw, 3.5rem); }
+    }
+  }
+
+  @media (max-width: 767px) {
+    lily-background {
+      background: radial-gradient(ellipse at 94% 21%, #ffffff17 0%, transparent 58%);
+    }
+
+    canvas {
+      top: -1.5rem;
+      right: -2.5rem;
+      width: clamp(15.5rem, 65vw, 25rem);
+      opacity: 0.65;
+      transform: none;
+      mask-image: radial-gradient(ellipse at 69% 36%, black 20%, transparent 71%);
+    }
+  }
+
+  @media (max-width: 639px) {
+    lily-background {
+      background: radial-gradient(ellipse at 89% 59%, #ffffff16 0%, transparent 55%);
+    }
+
+    canvas {
+      top: 13rem;
+      right: -0.75rem;
+      width: clamp(15.5rem, 72vw, 25rem);
+      opacity: 0.72;
+      mask-image: linear-gradient(to right, transparent, black 40%);
+    }
+  }
+</style>
+
+<script>
+  import { drawLily, lilySize } from "../lib/lily-art";
+
+  const glyphs = " .:-=+*#%@";
+  const sparks = ".:+*";
+  const colors = ["#555555", "#787878", "#aaaaaa", "#d1d1d1", "#ffffff"];
+  const frameInterval = 1000 / 24;
+  const entranceDuration = 1.6;
+
+  interface Cell {
+    column: number;
+    tone: number;
+    revealAt: number;
+  }
+
+  function noise(seed: number) {
+    const value = Math.sin(seed * 127.1 + 311.7) * 43758.5453;
+    return value - Math.floor(value);
+  }
+
+  class LilyBackground extends HTMLElement {
+    private stop?: () => void;
+
+    connectedCallback() {
+      const canvas = this.querySelector("canvas");
+      const context = canvas?.getContext("2d");
+      const source = document.createElement("canvas");
+      const sourceContext = source.getContext("2d");
+      const sampler = document.createElement("canvas");
+      const samplerContext = sampler.getContext("2d");
+      if (!canvas || !context || !sourceContext || !samplerContext) return;
+
+      source.width = source.height = lilySize;
+      drawLily(sourceContext);
+
+      const hero = this.closest(".hero-section") ?? this;
+      const motion = matchMedia("(prefers-reduced-motion: reduce)");
+      const events = new AbortController();
+      const options = { signal: events.signal };
+      const pointer = { x: 0, y: 0, targetX: 0, targetY: 0 };
+      let width = 0;
+      let cellWidth = 0;
+      let cellHeight = 0;
+      let flowerRows: Cell[][] = [];
+      let frame = 0;
+      let lastFrame: number | undefined;
+      let elapsed = 0;
+      let visible = false;
+
+      const particles = Array.from({ length: 42 }, (_, index) => ({
+        x: noise(index + 11),
+        y: noise(index + 53),
+        phase: noise(index + 101) * Math.PI * 2,
+        speed: 0.008 + noise(index + 149) * 0.012,
+      }));
+
+      const render = (time: number, animated: boolean) => {
+        if (!flowerRows.length) return;
+
+        context.clearRect(0, 0, width, width);
+        const entrance = animated ? Math.min(time / entranceDuration, 1) : 1;
+        const scan = animated ? (time * 0.32) % 1.65 - 0.25 : -1;
+        const swayX = animated ? Math.sin(time * 1.1) * 2.8 + pointer.x * 11 : 0;
+        const swayY = animated ? Math.sin(time * 0.77) * 2 + pointer.y * 7 : 0;
+        const columns = sampler.width;
+        const rows = sampler.height;
+
+        for (let row = 0; row < rows; row++) {
+          const relativeY = row / rows;
+          const ripple = animated ? Math.sin(relativeY * 10 - time * 2.1) * 2.3 : 0;
+          const light = Math.max(0, 1 - Math.abs(relativeY - scan) * 18);
+          const y = row * cellHeight + swayY;
+          const offset = (swayX + ripple) * (1 - relativeY * 0.8);
+
+          for (const { column, tone, revealAt } of flowerRows[row]) {
+            if (entrance < revealAt) continue;
+
+            const relativeX = column / columns;
+            const wave = animated ? Math.sin(relativeX * 13 + relativeY * 7 - time * 2.4) * 0.05 : 0;
+            const intensity = Math.max(0.15, Math.min(0.999, tone + light * 0.2 + wave));
+            const glyph = glyphs[Math.floor(intensity * glyphs.length)];
+            const spread = (1 - entrance) * (relativeX - 0.53) * width * 0.28;
+
+            context.fillStyle = colors[Math.floor(intensity * colors.length)];
+            context.fillText(glyph, column * cellWidth + offset + spread, y);
+          }
+        }
+
+        if (!animated) return;
+
+        context.fillStyle = colors[1];
+        for (const particle of particles) {
+          const x = particle.x * 0.88 + 0.06 + Math.sin(time * 0.8 + particle.phase) * 0.024;
+          const y = 1 - ((1 - particle.y + time * particle.speed) % 1);
+          const pulse = (Math.sin(time * 1.9 + particle.phase) + 1) / 2;
+          context.globalAlpha = pulse * 0.65 * Math.sin(y * Math.PI) * entrance;
+          context.fillText(
+            sparks[Math.floor(pulse * (sparks.length - 1))],
+            Math.round(x * columns) * cellWidth,
+            Math.round(y * rows) * cellHeight,
+          );
+        }
+        context.globalAlpha = 1;
+      };
+
+      const resize = () => {
+        width = canvas.getBoundingClientRect().width;
+        if (!width) return;
+
+        const ratio = Math.min(devicePixelRatio || 1, 2);
+        const side = Math.round(width * ratio);
+        canvas.width = canvas.height = side;
+        context.setTransform(side / width, 0, 0, side / width, 0, 0);
+
+        sampler.width = Math.round(width / (width < 350 ? 4.2 : 5.4));
+        sampler.height = Math.round(sampler.width / 1.55);
+        cellWidth = width / sampler.width;
+        cellHeight = width / sampler.height;
+        samplerContext.drawImage(source, 0, 0, sampler.width, sampler.height);
+        const { width: columns, height: rows } = sampler;
+        const { data } = samplerContext.getImageData(0, 0, columns, rows);
+        flowerRows = Array.from({ length: rows }, (_, row) => {
+          const cells: Cell[] = [];
+          for (let column = 0; column < columns; column++) {
+            const index = row * columns + column;
+            const pixel = index * 4;
+            const tone = (data[pixel] * data[pixel + 3]) / 65025;
+            if (tone < 0.115) continue;
+
+            const distance = Math.hypot(column / columns - 0.53, row / rows - 0.48);
+            cells.push({ column, tone, revealAt: distance * 1.2 + noise(index) * 0.26 });
+          }
+          return cells;
+        });
+        context.textBaseline = "top";
+        context.font = `${cellWidth / 0.61}px ui-monospace, monospace`;
+        render(elapsed, !motion.matches);
+      };
+
+      const tick = (now: number) => {
+        if (lastFrame === undefined || now - lastFrame >= frameInterval - 2) {
+          elapsed += lastFrame === undefined ? 0 : Math.min(now - lastFrame, 66) / 1000;
+          lastFrame = now;
+          pointer.x += (pointer.targetX - pointer.x) * 0.15;
+          pointer.y += (pointer.targetY - pointer.y) * 0.15;
+          render(elapsed, true);
+        }
+        frame = requestAnimationFrame(tick);
+      };
+
+      const updatePlayback = () => {
+        if (visible && !document.hidden && !motion.matches) {
+          if (!frame) frame = requestAnimationFrame(tick);
+          return;
+        }
+
+        cancelAnimationFrame(frame);
+        frame = 0;
+        lastFrame = undefined;
+        if (motion.matches) {
+          elapsed = Math.max(elapsed, entranceDuration);
+          render(elapsed, false);
+        }
+      };
+
+      const resizeObserver = new ResizeObserver(resize);
+      resizeObserver.observe(canvas);
+
+      const visibilityObserver = new IntersectionObserver(([entry]) => {
+        visible = entry.isIntersecting;
+        updatePlayback();
+      });
+      visibilityObserver.observe(canvas);
+
+      hero.addEventListener("pointermove", (event) => {
+        if (!(event instanceof PointerEvent) || event.pointerType === "touch" || motion.matches) return;
+
+        const bounds = hero.getBoundingClientRect();
+        pointer.targetX = ((event.clientX - bounds.left) / bounds.width) * 2 - 1;
+        pointer.targetY = ((event.clientY - bounds.top) / bounds.height) * 2 - 1;
+      }, { ...options, passive: true });
+
+      hero.addEventListener("pointerleave", () => {
+        pointer.targetX = pointer.targetY = 0;
+      }, options);
+
+      motion.addEventListener("change", updatePlayback, options);
+      document.addEventListener("visibilitychange", updatePlayback, options);
+
+      this.stop = () => {
+        events.abort();
+        resizeObserver.disconnect();
+        visibilityObserver.disconnect();
+        cancelAnimationFrame(frame);
+      };
+    }
+
+    disconnectedCallback() {
+      this.stop?.();
+    }
+  }
+
+  if (!customElements.get("lily-background")) {
+    customElements.define("lily-background", LilyBackground);
+  }
+</script>

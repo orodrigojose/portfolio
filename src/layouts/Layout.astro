@@ -2,6 +2,7 @@
 import { ClientRouter } from "astro:transitions";
 import Navbar from "../components/Navbar.astro";
 import Footer from "../components/Footer.astro";
+import { MOTION, MOTION_STYLE, ROUTE_TRANSITION } from "../lib/motion";
 import "../styles/global.css";
 
 interface LayoutProps {
@@ -38,7 +39,7 @@ const structuredData = {
 ---
 
 <!doctype html>
-<html lang="en" transition:name="root" transition:animate="none">
+<html lang="en" transition:name="root" transition:animate="none" style={MOTION_STYLE}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width" />
@@ -66,7 +67,7 @@ const structuredData = {
     <meta name="twitter:image" content={socialImageUrl} />
     <meta name="twitter:image:alt" content="Rodrigo Jose portfolio" />
 
-    <ClientRouter />
+    <ClientRouter fallback="animate" />
   </head>
   <body class="bg-zinc-950 flex flex-col items-center justify-between">
     <a
@@ -74,16 +75,17 @@ const structuredData = {
       class="absolute left-4 top-4 z-50 -translate-y-20 bg-neutral-200 px-3 py-2 text-sm text-neutral-950 transition focus:translate-y-0"
     >Skip to main content</a>
     <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
-    <header class="w-full">
+    <header class="w-full" transition:persist="site-header">
       <Navbar />
     </header>
+    <div class="route-progress" aria-hidden="true"></div>
     <main
       class:list={[
         "w-full flex flex-col justify-center items-center mt-12",
         !isProjectsPage && "reveal",
       ]}
       transition:name="page-content"
-      transition:animate="none"
+      transition:animate={ROUTE_TRANSITION}
       id="main-content"
       tabindex="-1"
     >
@@ -91,31 +93,135 @@ const structuredData = {
         <slot />
       </section>
     </main>
-    <Footer />
+    <Footer transition:persist="site-footer" />
 
     <script>
-      const initReveal = () => {
-        const observerOptions = {
-          root: null,
-          rootMargin: "0px",
-          threshold: 0.1,
-        };
+      import { trackScrollEntries } from "../lib/scroll-fallback";
+      import { MOTION } from "../lib/motion";
+      import type { TransitionBeforePreparationEvent, TransitionBeforeSwapEvent } from "astro:transitions/client";
 
-        const observer = new IntersectionObserver((entries) => {
-          entries.forEach((entry) => {
-            if (entry.isIntersecting) {
-              entry.target.classList.add("active");
-            }
-          });
-        }, observerOptions);
+      let revealObserver: IntersectionObserver | undefined;
+      let stopScrollFallback: (() => void) | undefined;
+      let navigationKind: string | undefined;
+      let progressTimer = 0;
+      let navigationTimeout = 0;
+      let reducedFade: Animation | undefined;
+      const compactMotion = matchMedia("(max-width: 640px)");
+      const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
 
-        const revealElements = document.querySelectorAll(".reveal");
-        revealElements.forEach((el) => observer.observe(el));
+      const applyMotionTokens = (root: HTMLElement = document.documentElement) => {
+        const route = compactMotion.matches ? MOTION.route.mobile : MOTION.route;
+        root.style.setProperty("--motion-route-exit", `${route.exitMs}ms`);
+        root.style.setProperty("--motion-route-enter", `${route.enterMs}ms`);
+        root.style.setProperty("--motion-route-enter-delay", `${route.enterDelayMs}ms`);
+        root.style.setProperty("--motion-route-travel", route.travel ?? MOTION.route.travel);
       };
 
-      document.addEventListener("astro:page-load", initReveal);
-      // Fallback for initial load
-      document.addEventListener("DOMContentLoaded", initReveal);
+      applyMotionTokens();
+      compactMotion.addEventListener("change", () => applyMotionTokens());
+
+      const resetNavigation = () => {
+        window.clearTimeout(progressTimer);
+        window.clearTimeout(navigationTimeout);
+        document.documentElement.removeAttribute("data-route-pending");
+        document.documentElement.removeAttribute("data-route-loading");
+      };
+
+      const beginNavigation = (event: Event) => {
+        resetNavigation();
+        reducedFade?.cancel();
+        reducedFade = undefined;
+        navigationKind = (event as TransitionBeforePreparationEvent).navigationType;
+        document.documentElement.setAttribute("data-route-pending", "");
+        document.dispatchEvent(new CustomEvent("portfolio:route-transition-start"));
+        progressTimer = window.setTimeout(() => {
+          document.documentElement.setAttribute("data-route-loading", "");
+        }, MOTION.loadingIndicatorDelayMs);
+        navigationTimeout = window.setTimeout(resetNavigation, MOTION.navigationTimeoutMs);
+      };
+
+      const updateNavigation = () => {
+        const path = `${location.pathname.replace(/\/$/, "") || "/"}`;
+        document.querySelectorAll<HTMLAnchorElement>("[data-primary-nav] [data-nav-item][href]").forEach((link) => {
+          const linkPath = new URL(link.href, location.origin).pathname.replace(/\/$/, "") || "/";
+          if (linkPath === path) link.setAttribute("aria-current", "page");
+          else link.removeAttribute("aria-current");
+        });
+      };
+
+      document.addEventListener("astro:before-preparation", beginNavigation);
+      document.addEventListener("astro:after-preparation", () => {
+        window.clearTimeout(progressTimer);
+        document.documentElement.removeAttribute("data-route-loading");
+      });
+      document.addEventListener("astro:after-swap", () => {
+        updateNavigation();
+        const main = document.getElementById("main-content");
+        if (reduceMotion.matches && main) {
+          reducedFade?.cancel();
+          reducedFade = main.animate(
+            [{ opacity: 0 }, { opacity: 1 }],
+            { duration: MOTION.route.reducedMs, easing: "ease-out", fill: "both" },
+          );
+          const currentFade = reducedFade;
+          currentFade.onfinish = () => {
+            if (reducedFade !== currentFade) return;
+            currentFade.cancel();
+            reducedFade = undefined;
+          };
+        }
+        if (navigationKind !== "traverse") {
+          main?.focus({ preventScroll: true });
+        }
+        navigationKind = undefined;
+      });
+
+      document.addEventListener("astro:before-swap", (event) => {
+        const incomingRoot = (event as TransitionBeforeSwapEvent).newDocument.documentElement;
+        applyMotionTokens(incomingRoot);
+        incomingRoot.setAttribute("data-route-pending", "");
+      });
+
+      const initReveal = () => {
+        revealObserver?.disconnect();
+        stopScrollFallback?.();
+        const supportsScrollTimeline = CSS.supports("animation-timeline: view()")
+          && CSS.supports("animation-range: entry 0px entry 128px");
+        stopScrollFallback = supportsScrollTimeline ? undefined : trackScrollEntries();
+        if (!("IntersectionObserver" in window) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        const selector = supportsScrollTimeline ? "[data-section-reveal]" : "[data-section-reveal], .reveal";
+        const viewportBottom = document.documentElement.clientHeight;
+        const targets = Array.from(document.querySelectorAll(selector)).filter(
+          (element) => element.getBoundingClientRect().top >= viewportBottom,
+        );
+        if (!targets.length) return;
+
+        const observer = new IntersectionObserver((entries) => {
+          for (const { isIntersecting, target } of entries) {
+            if (!isIntersecting) continue;
+
+            target.classList.remove("reveal-pending");
+            target.classList.add("reveal-active");
+            observer.unobserve(target);
+          }
+        }, { rootMargin: `0px 0px -${Math.round(viewportBottom * 0.14)}px 0px` });
+
+        for (const target of targets) {
+          target.classList.add("reveal-pending");
+          observer.observe(target);
+        }
+        revealObserver = observer;
+      };
+
+      document.addEventListener("astro:before-swap", () => {
+        revealObserver?.disconnect();
+        stopScrollFallback?.();
+        stopScrollFallback = undefined;
+      });
+      document.addEventListener("astro:page-load", () => {
+        resetNavigation();
+        initReveal();
+      });
     </script>
   </body>
 </html>
@@ -124,6 +230,7 @@ const structuredData = {
   html {
     scroll-behavior: smooth;
   }
+  html[data-route-pending] { scroll-behavior: auto !important; }
   html,
   body {
     width: 100%;
@@ -141,30 +248,43 @@ const structuredData = {
     outline-offset: 3px;
   }
 
-  ::view-transition-old(page-content) {
-    animation: page-content-out 140ms ease both;
+  ::view-transition-group(page-content) { animation: none; }
+
+  .route-progress {
+    position: fixed;
+    inset: 0 auto auto 0;
+    z-index: 100;
+    width: 100%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, #fff, #aaa);
+    opacity: 0;
+    pointer-events: none;
+    transform: scaleX(0);
+    transform-origin: left center;
   }
 
-  ::view-transition-new(page-content) {
-    animation: page-content-in 300ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  html[data-route-loading] .route-progress {
+    opacity: .7;
+    transform: scaleX(.82);
+    transition: transform 650ms cubic-bezier(.16, 1, .3, 1), opacity 180ms ease;
   }
 
-  @keyframes page-content-out {
-    to {
-      opacity: 0;
-      transform: translate3d(0, -5px, 0);
-    }
+  @keyframes route-page-exit-forward {
+    to { opacity: 0; transform: translate3d(0, var(--motion-route-travel, 14px), 0) scale(.99); }
   }
 
-  @keyframes page-content-in {
-    from {
-      opacity: 0;
-      transform: translate3d(0, 8px, 0);
-    }
-    to {
-      opacity: 1;
-      transform: translate3d(0, 0, 0);
-    }
+  @keyframes route-page-enter-forward {
+    from { opacity: 0; transform: translate3d(0, var(--motion-route-travel, 14px), 0) scale(.99); }
+    to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  }
+
+  @keyframes route-page-exit-back {
+    to { opacity: 0; transform: translate3d(0, calc(var(--motion-route-travel, 14px) * -1), 0) scale(.99); }
+  }
+
+  @keyframes route-page-enter-back {
+    from { opacity: 0; transform: translate3d(0, calc(var(--motion-route-travel, 14px) * -1), 0) scale(.99); }
+    to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -180,14 +300,11 @@ const structuredData = {
       transition-duration: 0.01ms !important;
     }
 
-    .reveal {
-      filter: none;
-      transform: none;
-    }
-
     ::view-transition-old(page-content),
     ::view-transition-new(page-content) {
       animation: none;
     }
+
+    .route-progress { display: none; }
   }
 </style>

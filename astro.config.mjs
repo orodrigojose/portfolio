@@ -9,6 +9,10 @@ import tailwindcss from '@tailwindcss/vite';
 export default defineConfig({
   integrations: [icon()],
   site: 'https://rodrigojose.dev',
+  prefetch: {
+    prefetchAll: false,
+    defaultStrategy: 'hover',
+  },
 
   vite: {
     plugins: [tailwindcss()]
