@@ -1,106 +1,128 @@
----
-import { Icon } from "astro-icon/components";
----
-
-<div
-  class="fixed inset-0 z-50 grid h-dvh w-full place-items-center overflow-y-auto bg-neutral-950/60 p-4 opacity-0 pointer-events-none backdrop-blur-sm transition-all duration-300 ease-out sm:p-6"
-  id="modal-container"
-  role="dialog"
-  aria-modal="true"
-  aria-labelledby="modal-title"
-  aria-describedby="modal-description"
-  aria-hidden="true"
->
-  <div
-    class="relative my-auto max-h-[calc(100dvh-2rem)] w-full max-w-xl scale-95 overflow-y-auto border border-white/15 bg-neutral-950/95 opacity-0 shadow-2xl backdrop-blur-md transition-all duration-300 sm:max-h-[calc(100dvh-3rem)]"
-    id="modal-content"
-  >
-    <header class="group relative h-44 overflow-hidden sm:h-60">
-      <div
-        class="absolute inset-0 bg-linear-to-t from-neutral-900 to-transparent z-10"
-      >
-      </div>
-      <img
-        class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-        src="/projects/senju.png"
-        id="modal-image"
-        alt="Project Preview"
-      />
-
-      <div class="absolute top-4 right-4 z-20 flex gap-2">
-        <a
-          id="modal-preview"
-          href="#"
-          target="_blank"
-          class="border border-white/10 bg-white/10 p-2 text-white backdrop-blur-md transition-all hover:scale-110 hover:bg-white/20"
-          title="Visit project"
-        >
-          <Icon name="mdi:earth" class="w-5 h-5" />
-        </a>
-        <button
-          id="close-modal"
-          type="button"
-          aria-label="Close project details"
-          class="cursor-pointer border border-white/10 bg-white/10 p-2 text-white backdrop-blur-md transition-all hover:scale-110 hover:bg-white/20"
-          title="Close"
-        >
-          <Icon name="mdi:close" class="w-5 h-5" />
+<div class="project-dialog" data-project-dialog role="dialog" aria-modal="true" aria-labelledby="project-dialog-title" aria-describedby="project-dialog-description" aria-hidden="true" hidden>
+  <div class="project-dialog-panel" data-dialog-panel tabindex="-1">
+    <header class="project-dialog-cover">
+      <img data-dialog-image src="/projects/portfolio.png" alt="" />
+      <div class="cover-shade" aria-hidden="true"></div>
+      <div class="dialog-actions">
+        <button type="button" class="icon-button" data-dialog-previous aria-label="Previous project">
+          <span aria-hidden="true">←</span>
+        </button>
+        <button type="button" class="icon-button" data-dialog-next aria-label="Next project">
+          <span aria-hidden="true">→</span>
+        </button>
+        <button type="button" class="icon-button close-button" data-dialog-close aria-label="Close project details">
+          <span aria-hidden="true">×</span>
         </button>
       </div>
-
-      <div class="absolute bottom-6 left-6 z-20">
-        <h3
-          class="text-2xl font-bold text-white tracking-tight font-mono"
-          id="modal-title"
-        >
-        </h3>
-      </div>
+      <h2 id="project-dialog-title" data-dialog-title data-dialog-reveal data-order="0"></h2>
     </header>
-
-    <main class="p-5 pt-3 sm:p-6 sm:pt-3">
-      <p
-        id="modal-description"
-        class="text-neutral-300 leading-relaxed mb-6 font-light text-sm sm:text-base"
-      >
-      </p>
-
-      <div class="flex flex-col gap-4">
-        <div class="flex flex-col gap-2">
-          <span
-            class="text-xs font-mono uppercase tracking-widest text-neutral-500"
-            >Stacks</span
-          >
-          <div
-            id="modal-stacks-container"
-            class="flex flex-wrap gap-2 text-neutral-400"
-          >
-            <!-- Stacks will be injected here -->
-          </div>
-        </div>
-
-        <a
-          id="modal-visit"
-          href="#"
-          target="_blank"
-          class="group mt-4 flex w-full items-center justify-center gap-2 bg-white px-4 py-3 text-sm font-bold text-black transition-colors hover:bg-neutral-200"
-        >
-          VISIT PROJECT
-          <Icon
-            name="mdi:arrow-right"
-            class="w-4 h-4 transition-transform group-hover:translate-x-1"
-          />
-        </a>
+    <div class="project-dialog-body">
+      <p id="project-dialog-description" data-dialog-description data-dialog-reveal data-order="1"></p>
+      <div class="stack-group" data-dialog-reveal data-order="2">
+        <h3>Built with</h3>
+        <div class="project-tags" data-dialog-stacks></div>
       </div>
-    </main>
+      <nav class="project-links" aria-label="Project links" data-dialog-reveal data-order="3">
+        <a data-dialog-demo href="#" target="_blank" rel="noreferrer" hidden>Live demo</a>
+        <a data-dialog-repository href="#" target="_blank" rel="noreferrer" hidden>Source code</a>
+        <a data-dialog-detail href="#" target="_blank" rel="noreferrer" hidden>Project details</a>
+      </nav>
+    </div>
   </div>
 </div>
 
 <style>
-  #modal-container.is-open {
-    @apply opacity-100 pointer-events-auto;
+  .project-dialog {
+    position: fixed;
+    z-index: 100;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: clamp(1rem, 4vw, 2.5rem);
+    background: rgb(0 0 0 / 72%);
+    -webkit-backdrop-filter: blur(0);
+    backdrop-filter: blur(0);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 240ms ease, visibility 240ms;
   }
 
-  #modal-container.is-open #modal-content {
-    @apply scale-100 opacity-100;
+  .project-dialog[hidden] { display: none; }
+  .project-dialog[data-open] {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    -webkit-backdrop-filter: blur(9px);
+    backdrop-filter: blur(9px);
+  }
+
+  .project-dialog-panel {
+    width: min(100%, 38rem);
+    max-height: min(90dvh, 52rem);
+    overflow: auto;
+    border: 1px solid rgb(255 255 255 / 15%);
+    background: #0b0b0b;
+    box-shadow: 0 30px 100px rgb(0 0 0 / 65%);
+    opacity: 0;
+    transform: translate(var(--origin-x, 0), var(--origin-y, 0)) scale(.08);
+    transform-origin: center;
+  }
+
+  [data-open] .project-dialog-panel { opacity: 1; transform: none; }
+  .project-dialog-cover { position: relative; height: clamp(12rem, 36vw, 20rem); overflow: hidden; }
+  .project-dialog-cover > img { width: 100%; height: 100%; object-fit: cover; filter: brightness(.7); }
+  .cover-shade { position: absolute; inset: 0; background: linear-gradient(0deg, #080808 0%, transparent 76%); }
+  .dialog-actions { position: absolute; top: 1rem; right: 1rem; z-index: 1; display: flex; gap: .5rem; }
+  .icon-button {
+    display: grid;
+    width: 2.6rem;
+    height: 2.6rem;
+    place-items: center;
+    border: 1px solid rgb(255 255 255 / 24%);
+    background: rgb(8 8 8 / 62%);
+    color: #fff;
+    font-size: 1.25rem;
+    cursor: pointer;
+    transition: background 180ms ease, border-color 180ms ease, transform 180ms ease;
+  }
+  .icon-button:hover { border-color: #fff; background: #242424; transform: translateY(-2px); }
+  .icon-button:focus-visible, .project-links a:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+  .project-dialog-cover h2 {
+    position: absolute;
+    right: 1.5rem;
+    bottom: 1.25rem;
+    left: 1.5rem;
+    margin: 0;
+    color: #f5f5f5;
+    font: 600 clamp(1.6rem, 4vw, 2.2rem)/1.1 ui-monospace, monospace;
+    letter-spacing: -.04em;
+  }
+  .project-dialog-body { display: grid; gap: 1.4rem; padding: 1.5rem; }
+  .project-dialog-body > p { margin: 0; color: #c4c4c4; font-size: .95rem; line-height: 1.7; }
+  .stack-group h3 { margin: 0 0 .65rem; color: #858585; font: 500 .68rem/1.5 ui-monospace, monospace; letter-spacing: .14em; text-transform: uppercase; }
+  .project-tags, .project-links { display: flex; flex-wrap: wrap; gap: .55rem; }
+  .project-tag { border: 1px solid #ffffff20; padding: .35rem .6rem; color: #c6c6c6; font: .7rem ui-monospace, monospace; }
+  .project-links a {
+    border: 1px solid #ffffff30;
+    padding: .75rem 1rem;
+    color: #f5f5f5;
+    font-size: .8rem;
+    text-decoration: none;
+    transition: background 180ms ease, border-color 180ms ease;
+  }
+  .project-links a:hover { border-color: #fff; background: #ffffff10; }
+  .project-links a[hidden] { display: none; }
+
+  @media (max-width: 640px) {
+    .project-dialog { align-items: end; padding: .5rem; }
+    .project-dialog-panel { width: 100%; max-height: 94dvh; border-bottom: 0; }
+    .project-dialog-cover { height: 13rem; }
+    .project-dialog-body { padding: 1.1rem; }
+    .icon-button { width: 2.4rem; height: 2.4rem; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .project-dialog, .icon-button, .project-links a { transition: none; }
   }
 </style>
