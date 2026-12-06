@@ -1,3 +1,8 @@
+---
+import ProjectStack from "./ProjectStack.astro";
+import { projects } from "../data/projects";
+---
+
 <div class="project-dialog" data-project-dialog role="dialog" aria-modal="true" aria-labelledby="project-dialog-title" aria-describedby="project-dialog-description" aria-hidden="true" hidden>
   <div class="project-dialog-panel" data-dialog-panel tabindex="-1">
     <header class="project-dialog-cover">
@@ -20,7 +25,12 @@
       <p id="project-dialog-description" data-dialog-description data-dialog-reveal data-order="1"></p>
       <div class="stack-group" data-dialog-reveal data-order="2">
         <h3>Built with</h3>
-        <div class="project-tags" data-dialog-stacks></div>
+        <div data-dialog-stacks></div>
+        {projects.map((project) => (
+          <template data-stack-project={project.id}>
+            <ProjectStack stacks={project.stacks} />
+          </template>
+        ))}
       </div>
       <nav class="project-links" aria-label="Project links" data-dialog-reveal data-order="3">
         <a data-dialog-demo href="#" target="_blank" rel="noreferrer" hidden>Live demo</a>
@@ -101,8 +111,7 @@
   .project-dialog-body { display: grid; gap: 1.4rem; padding: 1.5rem; }
   .project-dialog-body > p { margin: 0; color: #c4c4c4; font-size: .95rem; line-height: 1.7; }
   .stack-group h3 { margin: 0 0 .65rem; color: #858585; font: 500 .68rem/1.5 ui-monospace, monospace; letter-spacing: .14em; text-transform: uppercase; }
-  .project-tags, .project-links { display: flex; flex-wrap: wrap; gap: .55rem; }
-  .project-tag { border: 1px solid #ffffff20; padding: .35rem .6rem; color: #c6c6c6; font: .7rem ui-monospace, monospace; }
+  .project-links { display: flex; flex-wrap: wrap; gap: .55rem; }
   .project-links a {
     border: 1px solid #ffffff30;
     padding: .75rem 1rem;
