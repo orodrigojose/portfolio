@@ -1,12 +1,12 @@
 export const MOTION = {
   route: {
-    exitMs: 80,
-    enterMs: 300,
-    enterDelayMs: 90,
+    exitMs: 180,
+    enterMs: 620,
+    enterDelayMs: 0,
     reducedMs: 160,
-    mobile: { exitMs: 65, enterMs: 250, enterDelayMs: 70, travel: "8px" },
-    easing: "cubic-bezier(0.22, 0.7, 0.25, 1)",
-    exitEasing: "cubic-bezier(0.4, 0, 0.2, 1)",
+    mobile: { exitMs: 140, enterMs: 480, enterDelayMs: 0, travel: "8px" },
+    easing: "cubic-bezier(0.16, 1, 0.3, 1)",
+    exitEasing: "cubic-bezier(0.4, 0, 0.6, 1)",
     travel: "14px",
   },
   reveal: {
