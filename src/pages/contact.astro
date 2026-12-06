@@ -1,6 +1,7 @@
 ---
 import { Icon } from "astro-icon/components";
 import Layout from "../layouts/Layout.astro";
+import ContactMascot from "../components/ContactMascot.astro";
 
 const contacts = [
   {
@@ -22,121 +23,294 @@ const contacts = [
 ---
 
 <Layout title="Contact me" description="Contact me via email, LinkedIn, or WhatsApp." keywords="contact,Rodrigo Jose,email,LinkedIn,WhatsApp">
-  <div class="absolute inset-0 pointer-events-none">
-    <div
-      class="absolute inset-0 opacity-25"
-      style="
-          background-image: radial-gradient(white 1px, transparent 1px);
-          background-size: 20px 20px;
-          mask-image: 
-            radial-gradient(circle at 20% 30%, black 0%, transparent 40%),
-            radial-gradient(circle at 80% 70%, black 0%, transparent 35%),
-            radial-gradient(circle at 50% 10%, black 0%, transparent 25%);
-          -webkit-mask-image: 
-            radial-gradient(circle at 20% 30%, black 0%, transparent 40%),
-            radial-gradient(circle at 80% 70%, black 0%, transparent 35%),
-            radial-gradient(circle at 50% 10%, black 0%, transparent 25%);
-        "
-    >
-    </div>
-  </div>
-  <section class="relative flex flex-col text-gray-50 mt-15 justify-center items-center w-full">
-    <div
-      class="flex gap-4 items-center text-2xl font-medium text-pretty p-2 font-mono"
-    >
-      <h2>Contact me</h2>
-      <Icon name="mdi:contact" />
+  <div class="contact-page relative">
+    <div class="contact-background absolute inset-0 overflow-hidden pointer-events-none" aria-hidden="true">
+      <div class="absolute inset-0 opacity-25"></div>
     </div>
 
-    <div
-      class="mt-8 w-full flex flex-col md:flex-row-reverse items-start sm:items-center justify-between gap-8 px-4"
-    >
-      <ul class="flex flex-col gap-4 text-gray-200">
-        {
-          contacts.map((contact) => (
+    <section class="contact-section relative flex w-full flex-col items-center justify-center text-gray-50 mt-15" data-contact-reveal>
+      <div class="contact-heading contact-reveal-item flex gap-4 items-center text-2xl font-medium text-pretty p-2 font-mono">
+        <h1>Contact me</h1>
+        <Icon name="mdi:contact" aria-hidden="true" />
+      </div>
+
+      <div class="contact-content mt-8 w-full flex flex-col md:flex-row-reverse items-start sm:items-center justify-between gap-8 px-4">
+        <ul class="contact-list contact-reveal-item flex flex-col gap-3 text-gray-200" aria-label="Ways to contact me">
+          {contacts.map((contact) => (
             <li>
               <a
                 href={contact.link}
-                class="group flex items-center gap-3 text-[10pt] text-zinc-300 hover:text-white transition"
+                target={contact.link.startsWith("mailto:") ? undefined : "_blank"}
+                rel={contact.link.startsWith("mailto:") ? undefined : "noreferrer"}
+                class="contact-link group flex items-center gap-3 text-[10pt] text-zinc-300"
               >
-                <Icon name={contact.icon} class="w-6 h-6" />
-                <span>{contact.label}</span>
+                <span class="contact-icon grid place-items-center" aria-hidden="true">
+                  <Icon name={contact.icon} class="size-5" />
+                </span>
+                <span class="contact-label">{contact.label}</span>
+                {contact.link.startsWith("mailto:") && <span class="contact-hint">Email</span>}
+                <Icon name="mdi:arrow-top-right" class="contact-arrow size-4" aria-hidden="true" />
               </a>
             </li>
-          ))
-        }
-      </ul>
+          ))}
+        </ul>
 
-      <form
-        action="https://formsubmit.co/contato.rodrigosilv@gmail.com"
-        method="POST"
-        class="w-full sm:w-2/3 max-w-md flex flex-col"
-      >
-        <label for="email" class="block mb-2 text-sm font-medium text-heading">
-          Your Email
-        </label>
-        <div class="relative">
-          <div
-            class="absolute inset-y-0 flex items-center ps-3 pointer-events-none"
-          >
-            <Icon name="mdi:email" />
+        <form
+          action="https://formsubmit.co/contato.rodrigosilv@gmail.com"
+          method="POST"
+          aria-label="Send a message"
+          class="contact-form contact-reveal-item w-full sm:w-2/3 max-w-md flex flex-col"
+        >
+          <ContactMascot />
+          <label for="email" class="form-label block mb-2 text-sm font-medium text-heading">
+            Your Email <span aria-hidden="true">*</span>
+          </label>
+          <div class="field-wrap relative">
+            <div class="field-icon absolute inset-y-0 flex items-center ps-3 pointer-events-none" aria-hidden="true">
+              <Icon name="mdi:email-outline" />
+            </div>
+            <input
+              type="email"
+              id="email"
+              name="email"
+              autocomplete="email"
+              maxlength="254"
+              required
+              class="contact-input block w-full ps-9 pe-3 py-2.5 bg-neutral-950 border border-neutral-600 text-heading text-sm outline-none placeholder:text-body"
+              placeholder="youremail@gmail.com"
+            />
           </div>
-          <input
-            type="email"
-            id="email"
-            name="email"
-            required
-            class="block w-full ps-9 pe-3 py-2.5 bg-neutral-950 rounded-lg border border-neutral-600 text-heading text-sm shadow-xs outline-none focus:outline-2 focus:outline-neutral-500 placeholder:text-body"
-            placeholder="youremail@gmail.com"
-          />
-        </div>
 
-        <label
-          for="name"
-          class="block mb-2 mt-4 text-sm font-medium text-heading"
-        >
-          Your Name
-        </label>
-        <div class="relative">
-          <div
-            class="absolute inset-y-0 flex items-center ps-3 pointer-events-none"
-          >
-            <Icon name="mdi:person" />
+          <label for="name" class="form-label block mb-2 mt-4 text-sm font-medium text-heading">
+            Your Name <span aria-hidden="true">*</span>
+          </label>
+          <div class="field-wrap relative">
+            <div class="field-icon absolute inset-y-0 flex items-center ps-3 pointer-events-none" aria-hidden="true">
+              <Icon name="mdi:person-outline" />
+            </div>
+            <input
+              type="text"
+              id="name"
+              name="name"
+              autocomplete="name"
+              maxlength="100"
+              required
+              class="contact-input block w-full ps-9 pe-3 py-2.5 bg-neutral-950 border border-neutral-600 text-heading text-sm outline-none placeholder:text-body"
+              placeholder="Your name"
+            />
           </div>
-          <input
-            type="text"
-            id="name"
+
+          <label for="message" class="form-label block mb-2 mt-4 text-sm font-medium text-heading">
+            Message <span aria-hidden="true">*</span>
+          </label>
+          <textarea
+            name="message"
+            id="message"
+            maxlength="4000"
             required
-            name="name"
-            class="block w-full ps-9 pe-3 py-2.5 bg-neutral-950 rounded-lg border border-neutral-600 text-heading text-sm shadow-xs outline-none focus:outline-2 focus:outline-neutral-500 placeholder:text-body"
-            placeholder="name"
-          />
-        </div>
+            class="contact-input contact-message block w-full px-3 py-2.5 bg-neutral-950 border border-neutral-600 text-sm outline-none placeholder:text-body"
+            placeholder="Your project idea or something you’d like to talk about..."
+          ></textarea>
+          <p class="form-note">A few details help me get back to you with a useful answer.</p>
 
-        <label
-          for="message"
-          class="block mb-2 mt-4 text-sm font-medium text-heading"
-        >
-          Message
-        </label>
-        <textarea
-          name="message"
-          id="message"
-          required
-          class="block w-full h-[200px] ps-2.5 py-2.5 bg-neutral-950 rounded-lg border border-neutral-600 text-sm shadow-xs outline-none focus:outline-2 focus:outline-neutral-500 placeholder:text-body"
-          placeholder="Your project idea or something do you want to talk about w/ me."></textarea>
+          <input type="hidden" name="_subject" value="Email received from portfolio!" />
+          <input type="hidden" name="_captcha" value="false" />
+          <input type="hidden" name="_next" value="https://rodrigojose.dev/email" />
 
-        <input type="hidden" name="_subject" value="Email received from portfolio!" />
-        <input type="hidden" name="_captcha" value="false" />
-        <input type="hidden" name="_next" value="https://rodrigojose.dev/email" />
-
-        <button
-          class="mt-4 py-2 px-4 border-2 border-neutral-900 bg-neutral-300 text-neutral-900 font-semibold rounded-lg hover:brightness-110 hover:border-neutral-300 hover:text-neutral-300 cursor-pointer hover:bg-transparent transition-all"
-          type="submit"
-        >
-          Enviar
-        </button>
-      </form>
-    </div>
-  </section>
+          <button
+            class="contact-submit mt-4 inline-flex items-center justify-center gap-2 py-2.5 px-4 border border-neutral-300 bg-neutral-200 text-neutral-950 font-semibold cursor-pointer"
+            type="submit"
+          >
+            Send message
+            <Icon name="mdi:arrow-right" class="size-4" aria-hidden="true" />
+          </button>
+          <p class="submit-note">Your reply will be sent to the email address you provide.</p>
+        </form>
+      </div>
+    </section>
+  </div>
 </Layout>
+
+<script>
+  type MascotState = "idle" | "typing" | "success" | "error";
+  type ContactMascotApi = HTMLElement & {
+    setState: (state: MascotState) => void;
+    lookAtPointer: (clientX: number, clientY: number) => void;
+  };
+
+  let stopContactInteractions: (() => void) | undefined;
+
+  const initContactInteractions = () => {
+    stopContactInteractions?.();
+    const form = document.querySelector<HTMLFormElement>(".contact-form");
+    const mascot = document.querySelector<ContactMascotApi>("#contact-mascot");
+    if (!form || !mascot) return;
+
+    const controller = new AbortController();
+    const options = { signal: controller.signal };
+    let idleTimer = 0;
+
+    const clearIdleTimer = () => window.clearTimeout(idleTimer);
+    const setState = (state: MascotState) => mascot.setState(state);
+    const setGaze = (direction: "left" | "right" | "down" | "center") => {
+      mascot.dispatchEvent(new CustomEvent("mascot-gaze", { detail: direction }));
+    };
+
+    form.addEventListener("focusin", (event) => {
+      const field = event.target;
+      if (!(field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement)) return;
+      setGaze(field.id === "email" ? "left" : field.id === "message" ? "down" : "right");
+      clearIdleTimer();
+      setState("typing");
+      idleTimer = window.setTimeout(() => setState("idle"), 900);
+    }, options);
+
+    form.addEventListener("focusout", (event) => {
+      const next = event.relatedTarget;
+      if (next instanceof Node && form.contains(next)) return;
+      clearIdleTimer();
+      setGaze("center");
+      setState("idle");
+    }, options);
+
+    form.addEventListener("input", () => {
+      clearIdleTimer();
+      setState("typing");
+      idleTimer = window.setTimeout(() => setState("idle"), 820);
+    }, options);
+
+    // The browser continues to own required/email validation and its accessible message.
+    form.addEventListener("invalid", () => {
+      clearIdleTimer();
+      setState("error");
+    }, { ...options, capture: true });
+
+    // This is the native valid-submit event; FormSubmit still performs the POST and redirect.
+    form.addEventListener("submit", () => {
+      clearIdleTimer();
+      setState("success");
+    }, options);
+
+    // Hosts that add a server-side error response can surface it without coupling to the mascot.
+    form.addEventListener("formsubmit:error", () => setState("error"), options);
+
+    form.addEventListener("pointermove", (event) => {
+      if (event instanceof PointerEvent && event.pointerType !== "touch") {
+        mascot.lookAtPointer(event.clientX, event.clientY);
+      }
+    }, { ...options, passive: true });
+    form.addEventListener("pointerleave", () => setGaze("center"), options);
+
+    stopContactInteractions = () => {
+      clearIdleTimer();
+      controller.abort();
+      stopContactInteractions = undefined;
+    };
+  };
+
+  document.addEventListener("astro:page-load", initContactInteractions);
+  document.addEventListener("astro:page-load", () => {
+    document.querySelectorAll<HTMLElement>("[data-contact-reveal]").forEach((section) => {
+      section.classList.remove("is-revealed");
+      requestAnimationFrame(() => requestAnimationFrame(() => section.classList.add("is-revealed")));
+    });
+  });
+  document.addEventListener("astro:before-swap", () => stopContactInteractions?.());
+</script>
+
+<style>
+  .contact-page {
+    isolation: isolate;
+    min-height: 36rem;
+    padding-block: clamp(1.5rem, 5vw, 3rem) clamp(3rem, 7vw, 5rem);
+  }
+
+  .contact-background > div {
+    background-image: radial-gradient(white 1px, transparent 1px);
+    background-size: 20px 20px;
+    opacity: .34;
+    mask-image:
+      radial-gradient(circle at 20% 30%, black 0%, transparent 40%),
+      radial-gradient(circle at 80% 70%, black 0%, transparent 35%),
+      radial-gradient(circle at 50% 10%, black 0%, transparent 25%);
+    -webkit-mask-image:
+      radial-gradient(circle at 20% 30%, black 0%, transparent 40%),
+      radial-gradient(circle at 80% 70%, black 0%, transparent 35%),
+      radial-gradient(circle at 50% 10%, black 0%, transparent 25%);
+    animation: contact-dots-drift 36s linear infinite;
+  }
+
+  @keyframes contact-dots-drift {
+    to { background-position: 20px 20px; }
+  }
+
+  .contact-section { gap: 1.4rem; }
+  .contact-reveal-item {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+    transition: opacity 520ms ease, transform 620ms cubic-bezier(.16, 1, .3, 1);
+  }
+  .is-revealed .contact-reveal-item { opacity: 1; transform: translate3d(0, 0, 0); }
+  .is-revealed .contact-heading { transition-delay: 80ms; }
+  .is-revealed .contact-list { transition-delay: 180ms; }
+  .is-revealed .contact-form { transition-delay: 280ms; }
+  .contact-heading { color: #f2f2f2; }
+  .contact-heading h1 { margin: 0; letter-spacing: -.04em; }
+  .contact-heading :global(svg) { color: #aaa; filter: drop-shadow(0 0 8px rgb(255 255 255 / 16%)); }
+  .contact-content { max-width: 58rem; }
+  .contact-list { width: min(100%, 16rem); margin: 0; padding: 0; list-style: none; }
+  .contact-link {
+    min-height: 3.65rem;
+    border: 1px solid rgb(255 255 255 / 16%);
+    border-radius: .45rem;
+    background: linear-gradient(110deg, rgb(255 255 255 / 5%), rgb(255 255 255 / 2%));
+    padding: .65rem .75rem;
+    text-decoration: none;
+    transition: color 180ms ease, border-color 180ms ease, background 180ms ease, transform 180ms ease;
+  }
+  .contact-link:hover { transform: translateY(-2px); border-color: rgb(255 255 255 / 38%); background: rgb(255 255 255 / 7%); color: #fff; }
+  .contact-link:focus-visible, .contact-submit:focus-visible { outline: 2px solid #f5f5f5; outline-offset: 3px; }
+  .contact-icon { width: 2.25rem; height: 2.25rem; flex: 0 0 auto; border: 1px solid rgb(255 255 255 / 15%); border-radius: .3rem; background: rgb(255 255 255 / 3%); color: #d7d7d7; }
+  .contact-label { min-width: 0; overflow-wrap: anywhere; }
+  .contact-hint { display: none; }
+  .contact-arrow { flex: 0 0 auto; margin-left: auto; color: #737373; transition: transform 180ms ease, color 180ms ease; }
+  .contact-link:hover .contact-arrow { transform: translate(2px, -2px); color: #fff; }
+
+  .contact-form {
+    position: relative;
+    border: 1px solid rgb(255 255 255 / 18%);
+    border-radius: .65rem;
+    background: linear-gradient(145deg, rgb(255 255 255 / 5%), transparent 48%), rgb(8 8 8 / 91%);
+    padding: 4.2rem clamp(1.1rem, 3vw, 1.6rem) clamp(1.1rem, 3vw, 1.6rem);
+    box-shadow: 0 18px 56px rgb(0 0 0 / 22%), inset 0 1px rgb(255 255 255 / 3%);
+  }
+  .form-label { color: #c9c9c9; }
+  .form-label span { color: #777; }
+  .field-wrap { margin-bottom: .15rem; }
+  .field-icon { color: #777; }
+  .contact-input { border-color: rgb(255 255 255 / 18%); border-radius: .4rem; color: #f0f0f0; transition: border-color 160ms ease, background 160ms ease, box-shadow 160ms ease; }
+  .contact-input::placeholder { color: #626262; }
+  .contact-input:focus { border-color: #bdbdbd; background: #101010; box-shadow: 0 0 0 3px rgb(255 255 255 / 5%); }
+  .contact-input:focus-visible { outline: 2px solid rgb(255 255 255 / 20%); outline-offset: 2px; }
+  .contact-message { min-height: 10rem; resize: vertical; }
+  .form-note, .submit-note { margin: .45rem 0 0; color: #777; font-size: .68rem; line-height: 1.5; }
+  .contact-submit { border-radius: .4rem; transition: color 180ms ease, background 180ms ease, border-color 180ms ease, transform 180ms ease; }
+  .contact-submit:hover { transform: translateY(-1px); border-color: #eee; background: transparent; color: #f5f5f5; }
+  .contact-submit :global(svg) { transition: transform 180ms ease; }
+  .contact-submit:hover :global(svg) { transform: translateX(3px); }
+  .submit-note { margin-top: .65rem; text-align: center; }
+
+  @media (max-width: 767px) {
+    .contact-page { min-height: 0; }
+    .contact-section { align-items: stretch; }
+    .contact-heading { align-self: center; }
+    .contact-content { align-items: stretch; }
+    .contact-list { width: 100%; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .contact-background > div { animation: none; }
+    .contact-link, .contact-arrow, .contact-submit, .contact-submit :global(svg), .contact-input { transition: none; }
+    .contact-reveal-item { opacity: 1; transform: none; transition: none; }
+  }
+</style>
