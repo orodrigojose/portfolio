@@ -26,7 +26,7 @@ export const projects: Project[] = [
   {
     id: "senjuhair",
     name: "Senjuhair",
-    description: "Developed the visual identity and landing page to enhance lead generation and professional presentation.",
+    description: "Designed Senjuhair’s visual identity and built a landing page and a custom link hub. Visitors can explore the studio’s services and products and take a 360° tour of the space. The site recorded more than 334 visits in its first few hours after launch.",
     image: "/projects/senju.png",
     stacks: ["astro", "typescript", "tailwindcss"],
     x: 26,

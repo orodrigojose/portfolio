@@ -17,6 +17,11 @@ const skills = [
   "cloudflare",
   "linux",
 ];
+
+const socialLinks = [
+  { label: "LinkedIn", href: "https://www.linkedin.com/in/orodrigojose/", icon: "mdi:linkedin" },
+  { label: "GitHub", href: "https://www.github.com/orodrigojose/", icon: "mdi:github" },
+];
 ---
 
 <Layout title="About Rodrigo" description="Learn more about me, a software engineer with experience in backend and full-stack development." keywords="Rodrigo Jose,about,software engineer,backend,fullstack">
@@ -25,11 +30,89 @@ const skills = [
       <header class="intro-heading">
         <p class="section-label">About me</p>
         <h1 id="about-title">Rodrigo Jose</h1>
+        <p class="profile-age"><span data-age>19</span> · Software Engineer · São Paulo, Brazil</p>
       </header>
       <div class="portrait-stage"><PortraitLens /></div>
       <div class="intro-copy">
-        <p class="lead">I'm a Software Engineer.</p>
-        <p>I started programming at 12. Today, I'm studying Computer Science at Anhembi Morumbi University (UAM). I currently work at Nubank as an apprentice. I really enjoy reading manga, watching anime, and learning new languages; right now, I’m focusing on improving my English and continuing my study of Japanese.</p>
+        <p class="lead">I build software that helps teams solve real operational problems.</p>
+        <p>I'm Rodrigo, a software engineer and Computer Science student at Anhembi Morumbi University. I started exploring programming and cybersecurity at age nine, driven by curiosity about how technology works. Today, I focus on software engineering and scalable system architecture.</p>
+        <p>At Nubank, I develop automations and applications that support the operation I work with. Previously, at Tem Credito, I helped build Apoiocorban CRM with my tech lead and refactored the company’s query system.</p>
+        <p>Outside work, I enjoy Japanese culture, manga, and anime. I'm improving my intermediate to advanced English and learning Japanese.</p>
+        <nav class="social-links" aria-label="Social profiles">
+          {socialLinks.map(({ label, href, icon }) => (
+            <a href={href} target="_blank" rel="noreferrer">
+              <Icon name={icon} aria-hidden="true" />
+              <span>{label}</span>
+              <Icon name="mdi:arrow-top-right" class="social-arrow" aria-hidden="true" />
+            </a>
+          ))}
+        </nav>
+      </div>
+    </section>
+
+    <section id="impact" aria-labelledby="impact-title" data-section-reveal>
+      <h2 class="section-label" id="impact-title">Selected impact</h2>
+      <div class="impact-carousel" data-impact-carousel aria-label="Selected project impact">
+        <div class="impact-track" aria-live="polite">
+      <article class="impact-card impact-slide is-active" data-impact-slide aria-roledescription="slide" aria-label="1 of 3">
+        <div>
+          <p class="impact-kicker">Tem Credito · Apoiocorban CRM</p>
+          <h3>Apoiocorban CRM</h3>
+          <p>I helped build and launch Apoiocorban with my tech lead at Tem Credito. The CRM was part of the software we built for two frontline operations, helping teams spend less time on day-to-day tasks and improve their performance.</p>
+          <p>In less than three months after launch, the CRM supported operations that generated more than R$ 9 million in revenue.</p>
+        </div>
+        <p class="impact-metric">
+          <strong class="impact-counter">
+            <span class="sr-only">More than nine million Brazilian reais</span>
+            <span aria-hidden="true">R$ <span class="digit-window"><span class="digit-roll">{Array.from({ length: 10 }, (_, digit) => <span>{digit}</span>)}</span></span>M+</span>
+          </strong>
+          <span>in revenue in under three months after launch</span>
+        </p>
+      </article>
+      <article class="impact-card impact-slide" data-impact-slide aria-roledescription="slide" aria-label="2 of 3" aria-hidden="true" inert>
+        <div>
+          <p class="impact-kicker">Tem Credito · Data query API</p>
+          <h3>Turned a single-file script into a resilient API</h3>
+          <p>I refactored the company’s JavaScript and Express query system into a scalable, layered API. The redesign added structured logging, normalized data from multiple sources, and improved resilience with automatic retries, cache verification, and session renewal for external API calls.</p>
+          <p class="impact-stack">NestJS · TypeScript · Prisma ORM · Pino</p>
+          <a class="impact-link" href="https://lnkd.in/p/dVy8tf4G" target="_blank" rel="noreferrer">
+            Read the project post <Icon name="mdi:arrow-top-right" aria-hidden="true" />
+          </a>
+        </div>
+        <p class="impact-metric"><strong>Available</strong><span>designed to handle operational demand and recover from service interruptions</span></p>
+      </article>
+      <article class="impact-card impact-slide" data-impact-slide aria-roledescription="slide" aria-label="3 of 3" aria-hidden="true" inert>
+        <div>
+          <p class="impact-kicker">Senjuhair · Visual identity and website</p>
+          <h3>A digital storefront for Senjuhair</h3>
+          <p>I designed the studio’s visual identity and built a landing page and a custom link hub. Clients can discover the studio’s services and products and take a 360° tour before visiting.</p>
+          <a class="impact-link" href="https://senjuhair.vercel.app/" target="_blank" rel="noreferrer">
+            Visit Senjuhair <Icon name="mdi:arrow-top-right" aria-hidden="true" />
+          </a>
+        </div>
+        <p class="impact-metric">
+          <strong class="impact-counter">
+            <span class="sr-only">More than 334</span>
+            <span aria-hidden="true">{[3, 3, 4].map((target) => (
+              <span class="digit-window"><span class="digit-roll">{Array.from({ length: 11 + target }, (_, digit) => <span>{digit % 10}</span>)}</span></span>
+            ))}+</span>
+          </strong>
+          <span>site visits in the first few hours after launch</span>
+        </p>
+      </article>
+        </div>
+        <div class="impact-controls">
+          <span class="impact-count"><span data-impact-current>01</span><span class="impact-count-divider"> / </span>03</span>
+          <div class="impact-dots" aria-label="Choose a project highlight">
+            <button type="button" data-impact-go="0" aria-label="Show Apoiocorban CRM highlight" aria-current="true"></button>
+            <button type="button" data-impact-go="1" aria-label="Show data query API highlight" aria-current="false"></button>
+            <button type="button" data-impact-go="2" aria-label="Show Senjuhair highlight" aria-current="false"></button>
+          </div>
+          <div class="impact-arrows">
+            <button type="button" data-impact-direction="-1" aria-label="Previous highlight">←</button>
+            <button type="button" data-impact-direction="1" aria-label="Next highlight">→</button>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -59,6 +142,103 @@ const skills = [
     </section>
   </div>
 </Layout>
+
+<script>
+  const updateAge = () => {
+    const today = new Date();
+    const birthdayThisYear = new Date(today.getFullYear(), 2, 30);
+    const age = today.getFullYear() - 2007 - (today < birthdayThisYear ? 1 : 0);
+    document.querySelectorAll<HTMLElement>("[data-age]").forEach((element) => {
+      element.textContent = String(age);
+    });
+  };
+
+  updateAge();
+  document.addEventListener("astro:page-load", updateAge);
+
+  const initImpactCarousel = () => {
+    document.querySelectorAll<HTMLElement>("[data-impact-carousel]").forEach((carousel) => {
+      if (carousel.dataset.initialized) return;
+      carousel.dataset.initialized = "true";
+      const slides = [...carousel.querySelectorAll<HTMLElement>("[data-impact-slide]")];
+      const current = carousel.querySelector<HTMLElement>("[data-impact-current]");
+      const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+      let digitAnimations: Animation[] = [];
+      let active = 0;
+      let switching = false;
+      const rollMetric = () => {
+        digitAnimations.forEach((animation) => animation.cancel());
+        digitAnimations = [];
+        if (reducedMotion.matches) return;
+        digitAnimations = Array.from(slides[active].querySelectorAll(".digit-roll"), (roll, index) =>
+          roll.animate(
+            [{ transform: "translateY(0)" }, { transform: "translateY(calc(-100% + 1.15em))" }],
+            { duration: 1600, delay: index * 110, easing: "cubic-bezier(.25, .1, .15, 1)", fill: "backwards" },
+          ),
+        );
+      };
+      const show = async (index: number) => {
+        const next = (index + slides.length) % slides.length;
+        if (next === active || switching) return;
+        const direction = Math.sign(index - active);
+        const animate = !reducedMotion.matches;
+        switching = true;
+        if (animate) {
+          await slides[active].animate(
+            [{ opacity: 1, transform: "translateX(0)" },
+             { opacity: 0, transform: `translateX(${-direction * 24}px)` }],
+            { duration: 150, easing: "cubic-bezier(.4, 0, 1, 1)", fill: "forwards" },
+          ).finished.then((animation) => {
+            animation.cancel();
+          });
+        }
+        active = next;
+        slides.forEach((slide, position) => {
+          const selected = position === active;
+          slide.classList.toggle("is-active", selected);
+          slide.setAttribute("aria-hidden", String(!selected));
+          slide.toggleAttribute("inert", !selected);
+        });
+        carousel.querySelectorAll<HTMLButtonElement>("[data-impact-go]").forEach((button, position) => {
+          button.setAttribute("aria-current", String(position === active));
+        });
+        if (current) current.textContent = String(active + 1).padStart(2, "0");
+        rollMetric();
+        if (animate) {
+          await slides[active].animate(
+            [{ opacity: 0, transform: `translateX(${direction * 36}px)` },
+             { opacity: 1, transform: "translateX(0)" }],
+            { duration: 360, easing: "cubic-bezier(.16, 1, .3, 1)" },
+          ).finished;
+        }
+        switching = false;
+      };
+      const initialMetric = slides[0].querySelector(".impact-counter");
+      if (initialMetric && "IntersectionObserver" in window) {
+        const observer = new IntersectionObserver(([entry]) => {
+          if (!entry.isIntersecting) return;
+          observer.disconnect();
+          if (active === 0) rollMetric();
+        });
+        observer.observe(initialMetric);
+        document.addEventListener("astro:before-swap", () => observer.disconnect(), { once: true });
+      }
+      carousel.addEventListener("click", (event) => {
+        const button = (event.target as Element).closest<HTMLButtonElement>("button");
+        if (!button) return;
+        if (button.dataset.impactGo !== undefined) show(Number(button.dataset.impactGo));
+        if (button.dataset.impactDirection) show(active + Number(button.dataset.impactDirection));
+      });
+      carousel.addEventListener("keydown", (event) => {
+        if (!(event.target instanceof HTMLButtonElement)) return;
+        if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+        event.preventDefault();
+        show(active + (event.key === "ArrowRight" ? 1 : -1));
+      });
+    });
+  };
+  document.addEventListener("astro:page-load", initImpactCarousel);
+</script>
 
 <style>
   .about-page {
@@ -119,6 +299,7 @@ const skills = [
   }
 
   .intro-heading, .intro-copy { grid-column: 1; z-index: 1; }
+  .profile-age { color: var(--muted); font: 500 .78rem/1.5 ui-monospace, monospace; }
   .section-label, .skills-index h3, .date {
     font: 500 .8rem/1.5 ui-monospace, monospace;
     color: var(--muted);
@@ -146,6 +327,11 @@ const skills = [
     letter-spacing: -.025em;
   }
   .lead { margin-bottom: .75rem; }
+  .social-links { display: flex; gap: .75rem; flex-wrap: wrap; margin-top: 1.25rem; }
+  .social-links a { display: inline-flex; align-items: center; gap: .45rem; padding: .55rem .7rem; border: 1px solid #ffffff24; border-radius: .35rem; color: #ddd; font-size: .82rem; transition: border-color 180ms ease, color 180ms ease; }
+  .social-links a:hover { color: white; border-color: #ffffff70; }
+  .social-links a :global(svg) { width: 1rem; height: 1rem; }
+  .social-arrow { opacity: .55; }
   .portrait-stage {
     position: absolute; width: 54%; right: -2%; top: 50%;
     transform: translateY(-50%);
@@ -169,6 +355,48 @@ const skills = [
     gap: var(--gutter); align-items: baseline;
     padding-block: 2rem; border-block: 1px solid #30303350;
   }
+  #impact { padding-top: clamp(2rem, 5cqw, 3.5rem); }
+  .impact-track { display: grid; margin-top: 1rem; overflow: clip; }
+  .impact-card { grid-area: 1 / 1; position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(12rem, .65fr); gap: 2rem; align-items: center; min-height: 15rem; margin: 0; padding: clamp(1.6rem, 4cqw, 2.2rem); border: 0; background: transparent; visibility: hidden; }
+  .impact-card::before, .impact-card::after {
+    position: absolute;
+    inset-inline: 0;
+    height: .45rem;
+    border: 1px solid #777;
+    border-inline-color: #777;
+    pointer-events: none;
+    content: "";
+  }
+  .impact-card::before { top: 0; border-top-style: dashed; border-bottom: 0; }
+  .impact-card::after { bottom: 0; border-bottom-style: dashed; border-top: 0; }
+  .impact-slide.is-active { visibility: visible; }
+  .impact-slide:not(.is-active) { pointer-events: none; }
+  .impact-controls { display: flex; align-items: center; gap: .8rem; margin-top: .8rem; }
+  .impact-count { color: var(--muted); font: 500 .72rem ui-monospace, monospace; }
+  .impact-count-divider { color: #555; }
+  .impact-dots, .impact-arrows { display: flex; align-items: center; gap: .35rem; }
+  .impact-dots button { width: 1.3rem; height: 1.8rem; display: grid; place-items: center; cursor: pointer; background: transparent; }
+  .impact-dots button::after { content: ""; width: .8rem; height: 2px; background: #ffffff35; transition: background 180ms, width 180ms; }
+  .impact-dots button[aria-current="true"]::after { width: 1.2rem; background: #facc15; }
+  .impact-arrows { margin-left: auto; }
+  .impact-arrows button { display: grid; place-items: center; width: 2rem; height: 2rem; border: 0; background: transparent; color: var(--muted); font: 1.1rem ui-monospace, monospace; cursor: pointer; transition: color 180ms; }
+  .impact-arrows button:hover { color: #facc15; }
+  .impact-kicker { margin-bottom: .7rem; color: var(--muted); font: 500 .75rem/1.5 ui-monospace, monospace; }
+  .impact-card h3 { margin-bottom: .55rem; font-size: clamp(1.1rem, 2.5cqw, 1.45rem); font-weight: 550; letter-spacing: -.025em; }
+  .impact-card > div > p:not([class]) { max-width: 58ch; color: var(--body); font-size: .95rem; line-height: 1.6; }
+  .impact-card > div > p:not([class]) + p:not([class]) { margin-top: .6rem; }
+  .impact-metric { display: grid; gap: .35rem; border-left: 1px solid #ffffff24; padding-left: 1.5rem; }
+  .impact-metric strong { font-size: clamp(2rem, 5cqw, 3rem); letter-spacing: -.06em; }
+  .impact-counter { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .digit-window { display: inline-block; width: 1ch; height: 1.15em; overflow: hidden; vertical-align: -.195em; letter-spacing: 0; }
+  .digit-roll { display: grid; transform: translateY(calc(-100% + 1.15em)); }
+  .digit-roll > span { height: 1.15em; line-height: 1.15; }
+  .impact-metric > span { max-width: 19ch; color: var(--muted); font-size: .8rem; line-height: 1.5; }
+  .impact-link { display: inline-flex; align-items: center; gap: .35rem; margin-top: .85rem; color: var(--ink); font-size: .82rem; text-decoration: underline; text-decoration-color: #ffffff60; text-underline-offset: .25rem; }
+  .impact-link :global(svg) { width: .9rem; height: .9rem; }
+  .impact-link:hover { text-decoration-color: currentColor; }
+  .impact-stack { margin-top: .8rem; color: var(--muted); font: 500 .72rem/1.6 ui-monospace, monospace; }
+  .impact-stack { margin-top: .8rem; color: var(--muted); font: 500 .72rem/1.6 ui-monospace, monospace; }
   .degree p { margin-top: .3rem; }
   .date { white-space: nowrap; }
   #skills {
@@ -187,6 +415,7 @@ const skills = [
 
   @media (prefers-reduced-motion: reduce) {
     .about-page::before { animation: none; }
+    .impact-dots button::after, .impact-arrows button { transition: none; }
   }
 
   @container (max-width: 37rem) {
@@ -196,6 +425,8 @@ const skills = [
     .portrait-stage { position: relative; inset: auto; align-self: center; grid-column: 2; grid-row: 1; width: 100%; transform: none; }
     .intro-copy { grid-column: 1 / -1; margin-top: 1.25rem; max-width: 100%; }
     #education { grid-template-columns: 1fr; gap: .55rem; padding-block: 1.5rem; }
+    .impact-card { grid-template-columns: 1fr; gap: 1.1rem; min-height: 21rem; }
+    .impact-metric { border-left: 0; border-top: 1px solid #ffffff24; padding: 1rem 0 0; }
     #skills { grid-template-columns: 1fr; row-gap: 1.8rem; }
     .skills-story, .skills-index { grid-column: 1; grid-row: auto; }
   }
