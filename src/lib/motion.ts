@@ -13,6 +13,14 @@ export const MOTION = {
     durationMs: 480,
     easing: "cubic-bezier(0.16, 1, 0.3, 1)",
   },
+  mascot: {
+    entranceMs: 560,
+    recoveryMs: 680,
+    blinkMinMs: 1800,
+    blinkRangeMs: 2600,
+    idleAmplitude: 1.4,
+    gazeLimit: 2.2,
+  },
   loadingIndicatorDelayMs: 140,
   navigationTimeoutMs: 5000,
 } as const;

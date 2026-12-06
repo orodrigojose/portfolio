@@ -1,0 +1,249 @@
+<contact-mascot id="contact-mascot" data-state="idle" role="presentation" aria-hidden="true">
+  <svg class="mascot-art" viewBox="0 0 420 128" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges" focusable="false">
+    <g class="mascot-travel">
+      <g class="mascot-reaction">
+        <g class="mascot-walker" data-part="corpo" fill="#fafafa">
+          <g class="mascot-left-leg">
+            <path d="M201 86h7v12h-4v4h-13v-5h6v-4h4z" fill="#c6c6c6" />
+          </g>
+          <g class="mascot-right-leg">
+            <path d="M212 86h7v8h4v4h7v5h-14v-5h-4z" fill="#dedede" />
+          </g>
+          <g class="mascot-torso">
+            <g class="mascot-breath">
+              <!-- A lily bud echoes the flower on the home page. -->
+              <path d="M201 83h17v8h-4v4h-10v-4h-3z" fill="#ababab" />
+              <g class="mascot-arms" data-part="bracos">
+                <path class="mascot-arm-left" d="M204 85h-8v-5h-7v-4h-12v8h5v5h8v4h14z" fill="#dedede" />
+                <path class="mascot-arm-right" d="M215 88h8v-6h5v-6h7v-5h10v10h-5v5h-6v5h-8v3h-11z" fill="#c6c6c6" />
+              </g>
+              <path d="M194 60V44h5v-9h5V23h6v5h5v8h5v13h5v14z" fill="#d0d0d0" />
+              <path d="M180 38h8v4h8v5h7v8h5v9h-6v8h-14v-6h-4V54h-4z" fill="#ededed" />
+              <path d="M198 65h6v-9h7v-7h8v-7h8v-6h6v-5h7v19h-4v14h-5v11h-6v5h-23z" fill="#fff" />
+              <path d="M184 55h7v4h8v4h9v-4h9v-5h11v6h5v10h-4v7h-6v5h-7v5h-16v-4h-8v-6h-5v-7h-3z" />
+              <path d="M193 77h7v4h16v-3h7v4h-7v5h-16v-4h-7z" fill="#dedede" />
+              <g class="mascot-glance">
+                <g class="mascot-gaze">
+                  <g class="mascot-pupils" data-part="olhos" fill="#202020">
+                    <path d="M196 65h5v7h-5z M216 63h5v7h-5z" />
+                  </g>
+                </g>
+              </g>
+              <path class="mascot-error-face" opacity="0" fill="#202020"
+                d="M194 64h4v3h4v4h-6v-3h-2z M215 67h4v-4h4v7h-8z" />
+            </g>
+          </g>
+        </g>
+
+        <g class="mascot-desk" data-part="notebook" opacity="0">
+          <g class="mascot-lid">
+            <path d="M185 85h50v26h-50z" fill="#757575" />
+            <path d="M188 88h44v19h-44z" fill="#202020" />
+            <g class="mascot-code" data-part="tela" fill="#ccc">
+              <path d="M192 92h2v2h2v2h-2v2h-2v-2h2v-2h-2z M200 94h10v2h-10z" />
+              <path d="M200 99h16v2h-16z" fill="#808080" />
+            </g>
+            <rect class="mascot-code-cursor" x="218" y="99" width="4" height="2" fill="#eee" />
+          </g>
+          <path d="M181 110h58v3h4v3h-66v-3h4z" fill="#a3a3a3" />
+          <path d="M204 110h12v2h-12z" fill="#626262" />
+        </g>
+
+        <path class="mascot-question" opacity="0" fill="#eee"
+          d="M246 33h12v9h-4v4h-4v-7h4v-3h-8z M250 49h4v4h-4z" />
+        <g class="mascot-pixels" opacity="0" fill="#fff">
+          <rect x="172" y="46" width="4" height="4" />
+          <rect x="248" y="42" width="4" height="4" />
+          <rect x="236" y="36" width="3" height="3" />
+        </g>
+      </g>
+    </g>
+  </svg>
+</contact-mascot>
+
+<style>
+  contact-mascot {
+    position: absolute;
+    z-index: 3;
+    top: -92px;
+    left: 0;
+    display: block;
+    width: 100%;
+    height: 128px;
+    pointer-events: none;
+    overflow: visible;
+  }
+  .mascot-art { display: block; width: 100%; height: 100%; overflow: visible; }
+  .mascot-breath, .mascot-pupils, .mascot-reaction { transform-box: fill-box; transform-origin: center bottom; }
+  .mascot-breath { animation: breathe 2.8s ease-in-out infinite alternate; }
+  .mascot-pupils { animation: blink 5.3s linear infinite; transform-origin: center; }
+  .mascot-gaze {
+    transform: translate(var(--gaze-x, 0px), var(--gaze-y, 0px));
+    transition: transform 160ms ease-out;
+  }
+  [data-state="typing"] .mascot-breath { animation-duration: 1.2s; }
+  [data-state="error"] .mascot-question, [data-state="error"] .mascot-error-face,
+  [data-state="success"] .mascot-pixels { opacity: 1; }
+  [data-state="error"] .mascot-glance { opacity: 0; }
+  [data-state="success"] .mascot-reaction { animation: cheer 500ms ease-out; }
+  contact-mascot:not([data-playing]) :is(.mascot-breath, .mascot-pupils, .mascot-reaction) { animation-play-state: paused; }
+
+  @keyframes breathe { to { transform: translateY(-1px); } }
+  @keyframes blink { 0%, 92%, 96%, 100% { transform: scaleY(1); } 94% { transform: scaleY(.14); } }
+  @keyframes cheer { 40% { transform: translateY(-5px); } }
+
+  @media (max-width: 767px) {
+    contact-mascot { top: -56px; height: 116px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .mascot-breath, .mascot-pupils, [data-state="success"] .mascot-reaction { animation: none; }
+    .mascot-gaze { transform: none; transition: none; }
+  }
+</style>
+
+<script>
+  import { gsap } from "gsap";
+  import { MOTION } from "../lib/motion";
+
+  type MascotState = "idle" | "typing" | "success" | "error";
+  type GazeDirection = "left" | "right" | "down" | "center";
+
+  class ContactMascot extends HTMLElement {
+    private routine?: gsap.core.Timeline;
+    private media?: gsap.MatchMedia;
+    private observer?: IntersectionObserver;
+    private events?: AbortController;
+    private visible = false;
+    private feedbackTimer = 0;
+
+    connectedCallback() {
+      if (this.events) return;
+      this.events = new AbortController();
+      const options = { signal: this.events.signal };
+      const limit = MOTION.mascot.gazeLimit;
+      this.addEventListener("mascot-gaze", ((event: CustomEvent<GazeDirection>) => {
+        const direction = event.detail;
+        this.setGaze(direction === "left" ? -limit : direction === "right" ? limit : 0, direction === "down" ? limit : 0);
+      }) as EventListener, options);
+      document.addEventListener("visibilitychange", () => this.updatePlayback(), options);
+      this.visible = !("IntersectionObserver" in window);
+      if ("IntersectionObserver" in window) {
+        this.observer = new IntersectionObserver(([entry]) => {
+          this.visible = entry.isIntersecting;
+          this.updatePlayback();
+        });
+        this.observer.observe(this);
+      }
+
+      this.media = gsap.matchMedia(this);
+      this.media.add("(prefers-reduced-motion: no-preference)", () => {
+        this.routine = this.createRoutine();
+        this.updatePlayback();
+        return () => {
+          this.routine = undefined;
+          this.removeAttribute("data-playing");
+        };
+      });
+    }
+
+    private createRoutine() {
+      const routine = gsap.timeline({ paused: true, repeat: -1 });
+      const [leftFoot, rightFoot] = this.querySelectorAll(".mascot-left-leg, .mascot-right-leg");
+      const glance = this.querySelector(".mascot-glance");
+      const travel = this.querySelector(".mascot-travel");
+      const torso = this.querySelector(".mascot-torso");
+      const notebook = this.querySelector(".mascot-desk");
+      const lid = this.querySelector(".mascot-lid");
+      const leftArm = this.querySelector(".mascot-arm-left");
+      const rightArm = this.querySelector(".mascot-arm-right");
+      gsap.set(leftArm, { svgOrigin: "204 87" });
+      gsap.set(rightArm, { svgOrigin: "215 88" });
+      gsap.set(lid, { svgOrigin: "210 111", scaleY: .08 });
+      gsap.set(notebook, { svgOrigin: "210 114", x: 14, y: -12, scale: .18 });
+
+      const walkTo = (x: number) => {
+        const start = routine.duration();
+        routine.to(travel, { x, duration: 1.6, ease: "sine.inOut" }, start)
+          .to(torso, { y: -2, duration: .1, repeat: 15, yoyo: true, ease: "sine.inOut" }, start);
+        for (let step = 0; step < 8; step++) {
+          routine.to(step % 2 ? rightFoot : leftFoot, { y: -4, duration: .1, repeat: 1, yoyo: true }, start + step * .2);
+        }
+      };
+
+      const firstSide = Math.random() < .5 ? -1 : 1;
+      for (const side of [firstSide, -firstSide]) {
+        const rest = gsap.utils.random(3, 5);
+        routine.to(glance, { x: -2 * side, y: -1, duration: .18 }, `+=${rest}`)
+          .to(glance, { x: 3 * side, y: 0, duration: .2 }, "+=1.6");
+        walkTo(side * gsap.utils.random(63, 98));
+
+        // Fold the feet forward and lower the blossom before taking out the notebook.
+        routine.to(glance, { x: 0, y: 2, duration: .23 }, "+=1.1")
+          .to(torso, { y: 9, duration: .42, ease: "sine.inOut" })
+          .to(leftFoot, { x: -4, scaleY: .5, svgOrigin: "201 102", duration: .42 }, "<")
+          .to(rightFoot, { x: 4, scaleY: .5, svgOrigin: "219 103", duration: .42 }, "<")
+          .to(rightArm, { rotation: 28, duration: .2 })
+          .to(notebook, { opacity: 1, x: 0, y: -7, scale: .76, duration: .32 }, "<+.1")
+          .to(lid, { scaleY: 1, duration: .28, ease: "sine.out" })
+          .to(leftArm, { rotation: -28, duration: .22 }, "<");
+
+        const typing = routine.duration();
+        routine.to(leftArm, { rotation: -17, duration: .16, repeat: 15, yoyo: true, ease: "steps(2)" }, typing)
+          .to(rightArm, { rotation: 17, duration: .16, repeat: 15, yoyo: true, ease: "steps(2)" }, typing + .14)
+          .to(".mascot-code-cursor", { opacity: 0, duration: .32, repeat: 7, yoyo: true, ease: "steps(1)" }, typing)
+          .to(lid, { scaleY: .08, duration: .26 }, "+=.3")
+          .to(notebook, { x: 14, y: -12, scale: .18, opacity: 0, duration: .32 })
+          .to([leftArm, rightArm], { rotation: 0, duration: .24 }, "<+.1")
+          .to(torso, { y: 0, duration: .42, ease: "sine.inOut" }, "+=.15")
+          .to([leftFoot, rightFoot], { x: 0, scaleY: 1, duration: .42 }, "<")
+          .to(glance, { x: -2 * side, y: 0, duration: .18 }, "+=.6");
+        walkTo(0);
+        routine.to(glance, { x: 0, y: 0, duration: .24 }, "+=1.8")
+          .to(glance, { x: side, y: -2, duration: .22 }, "+=2.4")
+          .to(glance, { x: 0, y: 0, duration: .2 }, "+=1");
+      }
+      return routine;
+    }
+
+    setState(next: MascotState) {
+      window.clearTimeout(this.feedbackTimer);
+      this.dataset.state = next;
+      if (next === "error" || next === "success") {
+        this.feedbackTimer = window.setTimeout(() => this.setState("idle"), 1100);
+      }
+      this.updatePlayback();
+    }
+
+    lookAtPointer(clientX: number, clientY: number) {
+      if (!this.hasAttribute("data-playing")) return;
+      const face = this.querySelector(".mascot-glance")?.getBoundingClientRect();
+      if (!face?.width) return;
+      const limit = MOTION.mascot.gazeLimit;
+      const offset = (delta: number) => gsap.utils.clamp(-limit, limit, delta / 34);
+      this.setGaze(offset(clientX - face.left - face.width / 2), offset(clientY - face.top - face.height / 2));
+    }
+
+    private setGaze(x: number, y: number) {
+      this.style.setProperty("--gaze-x", `${x}px`);
+      this.style.setProperty("--gaze-y", `${y}px`);
+    }
+
+    private updatePlayback() {
+      const playing = !!this.routine && this.visible && !document.hidden;
+      this.toggleAttribute("data-playing", playing);
+      this.routine?.paused(!playing || this.dataset.state === "error" || this.dataset.state === "success");
+    }
+
+    disconnectedCallback() {
+      this.observer?.disconnect();
+      this.events?.abort();
+      this.events = undefined;
+      this.media?.revert();
+      window.clearTimeout(this.feedbackTimer);
+      this.dataset.state = "idle";
+      this.setGaze(0, 0);
+    }
+  }
+
+  if (!customElements.get("contact-mascot")) customElements.define("contact-mascot", ContactMascot);
+</script>
