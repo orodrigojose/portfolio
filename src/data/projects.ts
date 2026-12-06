@@ -16,7 +16,7 @@ export const projects: Project[] = [
   {
     id: "portfolio",
     name: "Portfolio",
-    description: "My personal portfolio showcasing my projects, programming journey, and personality.",
+    description: "My personal portfolio, built with Astro, showcases my projects and experience as a software engineer. A GitHub Actions CI/CD workflow builds the site and deploys it to GitHub Pages on pushes to main.",
     image: "/projects/portfolio.png",
     stacks: ["astro", "typescript", "tailwindcss"],
     x: 49,
@@ -48,7 +48,7 @@ export const projects: Project[] = [
   {
     id: "glucolog",
     name: "Glucolog",
-    description: "Glucolog lets users log blood glucose readings through messaging bots and review weekly and monthly trends. It uses an event-driven architecture with Kafka connecting separate services for message intake, AI-assisted analysis, and record storage. A CI/CD pipeline automates integration and delivery.",
+    description: "Glucolog lets users log blood glucose readings through messaging bots and review weekly and monthly trends. It uses an event-driven architecture with Kafka connecting separate services for message intake, AI-assisted analysis, and record storage.",
     image: "/projects/glucolog.png",
     stacks: ["java", "nodejs", "typescript", "postgresql"],
     x: 70,
