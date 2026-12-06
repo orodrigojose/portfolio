@@ -72,7 +72,11 @@
     height: 128px;
     pointer-events: none;
     overflow: visible;
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(.92);
+    transition: opacity 560ms ease, transform 720ms cubic-bezier(.16, 1, .3, 1);
   }
+  contact-mascot[data-playing] { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
   .mascot-art { display: block; width: 100%; height: 100%; overflow: visible; }
   .mascot-breath, .mascot-pupils, .mascot-reaction { transform-box: fill-box; transform-origin: center bottom; }
   .mascot-breath { animation: breathe 2.8s ease-in-out infinite alternate; }
@@ -96,6 +100,7 @@
     contact-mascot { top: -56px; height: 116px; }
   }
   @media (prefers-reduced-motion: reduce) {
+    contact-mascot { opacity: 1; transform: none; transition: none; }
     .mascot-breath, .mascot-pupils, [data-state="success"] .mascot-reaction { animation: none; }
     .mascot-gaze { transform: none; transition: none; }
   }

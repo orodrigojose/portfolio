@@ -28,14 +28,14 @@ const contacts = [
       <div class="absolute inset-0 opacity-25"></div>
     </div>
 
-    <section class="contact-section relative flex w-full flex-col items-center justify-center text-gray-50 mt-15">
-      <div class="contact-heading flex gap-4 items-center text-2xl font-medium text-pretty p-2 font-mono">
+    <section class="contact-section relative flex w-full flex-col items-center justify-center text-gray-50 mt-15" data-contact-reveal>
+      <div class="contact-heading contact-reveal-item flex gap-4 items-center text-2xl font-medium text-pretty p-2 font-mono">
         <h1>Contact me</h1>
         <Icon name="mdi:contact" aria-hidden="true" />
       </div>
 
       <div class="contact-content mt-8 w-full flex flex-col md:flex-row-reverse items-start sm:items-center justify-between gap-8 px-4">
-        <ul class="contact-list flex flex-col gap-3 text-gray-200" aria-label="Ways to contact me">
+        <ul class="contact-list contact-reveal-item flex flex-col gap-3 text-gray-200" aria-label="Ways to contact me">
           {contacts.map((contact) => (
             <li>
               <a
@@ -59,7 +59,7 @@ const contacts = [
           action="https://formsubmit.co/contato.rodrigosilv@gmail.com"
           method="POST"
           aria-label="Send a message"
-          class="contact-form w-full sm:w-2/3 max-w-md flex flex-col"
+          class="contact-form contact-reveal-item w-full sm:w-2/3 max-w-md flex flex-col"
         >
           <ContactMascot />
           <label for="email" class="form-label block mb-2 text-sm font-medium text-heading">
@@ -209,6 +209,12 @@ const contacts = [
   };
 
   document.addEventListener("astro:page-load", initContactInteractions);
+  document.addEventListener("astro:page-load", () => {
+    document.querySelectorAll<HTMLElement>("[data-contact-reveal]").forEach((section) => {
+      section.classList.remove("is-revealed");
+      requestAnimationFrame(() => requestAnimationFrame(() => section.classList.add("is-revealed")));
+    });
+  });
   document.addEventListener("astro:before-swap", () => stopContactInteractions?.());
 </script>
 
@@ -239,6 +245,15 @@ const contacts = [
   }
 
   .contact-section { gap: 1.4rem; }
+  .contact-reveal-item {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+    transition: opacity 520ms ease, transform 620ms cubic-bezier(.16, 1, .3, 1);
+  }
+  .is-revealed .contact-reveal-item { opacity: 1; transform: translate3d(0, 0, 0); }
+  .is-revealed .contact-heading { transition-delay: 80ms; }
+  .is-revealed .contact-list { transition-delay: 180ms; }
+  .is-revealed .contact-form { transition-delay: 280ms; }
   .contact-heading { color: #f2f2f2; }
   .contact-heading h1 { margin: 0; letter-spacing: -.04em; }
   .contact-heading :global(svg) { color: #aaa; filter: drop-shadow(0 0 8px rgb(255 255 255 / 16%)); }
@@ -296,5 +311,6 @@ const contacts = [
   @media (prefers-reduced-motion: reduce) {
     .contact-background > div { animation: none; }
     .contact-link, .contact-arrow, .contact-submit, .contact-submit :global(svg), .contact-input { transition: none; }
+    .contact-reveal-item { opacity: 1; transform: none; transition: none; }
   }
 </style>
