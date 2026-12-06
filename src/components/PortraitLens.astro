@@ -1,0 +1,441 @@
+<portrait-lens>
+  <button type="button" aria-label="Explore portrait in ASCII" aria-pressed="false">
+    <img class="portrait-photo" src="/portraits/rodrigo.webp" alt="Rodrigo Jose" width="1000" height="1000" fetchpriority="high" />
+    <img class="refraction" src="/portraits/rodrigo.webp" alt="" aria-hidden="true" width="1000" height="1000" />
+    <canvas class="ascii" aria-hidden="true"></canvas>
+    <span class="glass" aria-hidden="true"></span>
+    <svg class="lens-rim" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="portrait-lens-rim" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="white" stop-opacity=".88" />
+          <stop offset="35%" stop-color="white" stop-opacity=".16" />
+          <stop offset="70%" stop-color="#aaa" stop-opacity=".42" />
+          <stop offset="100%" stop-color="white" stop-opacity=".72" />
+        </linearGradient>
+      </defs>
+      <path class="rim-path" fill="none" stroke="url(#portrait-lens-rim)" stroke-width=".003" />
+    </svg>
+    <span class="ripple" aria-hidden="true"></span>
+    <svg class="lens-defs" aria-hidden="true" focusable="false">
+      <defs>
+        <filter id="portrait-lens-refraction" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB">
+          <feTurbulence type="fractalNoise" baseFrequency=".035 .035" numOctaves="2" seed="8" result="glass-noise" />
+          <feDisplacementMap in="SourceGraphic" in2="glass-noise" scale="4.5" xChannelSelector="R" yChannelSelector="G" />
+        </filter>
+        <filter id="portrait-lens-feather" x="-.08" y="-.08" width="1.16" height="1.16" primitiveUnits="objectBoundingBox">
+          <feGaussianBlur stdDeviation=".004" />
+        </filter>
+        <mask id="portrait-lens-mask" maskUnits="objectBoundingBox" maskContentUnits="objectBoundingBox" x="-.08" y="-.08" width="1.16" height="1.16" style="mask-type: luminance">
+          <path class="mask-path" fill="white" filter="url(#portrait-lens-feather)" d="M .5 .5" />
+        </mask>
+      </defs>
+    </svg>
+  </button>
+</portrait-lens>
+
+<style>
+  portrait-lens { display: block; container-type: inline-size; }
+  button {
+    display: block; position: relative; width: 100%; aspect-ratio: 1;
+    border: 0; padding: 0; background: transparent; cursor: crosshair;
+    touch-action: pan-y; overflow: hidden;
+  }
+  button:focus-visible { outline: 1px solid #ddd; outline-offset: -2px; }
+  img, canvas { display: block; }
+  .portrait-photo, .refraction, .ascii, .glass, .lens-rim, .ripple {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 90%;
+    height: 90%;
+    pointer-events: none;
+  }
+  .portrait-photo { object-fit: cover; }
+  .refraction, .ascii, .glass, .lens-rim, .ripple { opacity: 0; }
+  .refraction, .ascii, .glass {
+    -webkit-mask: url(#portrait-lens-mask);
+    mask: url(#portrait-lens-mask);
+  }
+  @supports not (mask: url(#portrait-lens-mask)) {
+    .refraction, .ascii, .glass {
+      clip-path: circle(var(--lens-radius, 24px) at var(--x, 50%) var(--y, 45%));
+    }
+  }
+  .refraction {
+    z-index: 1;
+    object-fit: cover;
+    opacity: 0;
+    filter: url(#portrait-lens-refraction);
+    transition: opacity 180ms ease;
+  }
+  .ascii { z-index: 2; }
+  .glass {
+    z-index: 3;
+    overflow: hidden;
+    isolation: isolate;
+    background:
+      radial-gradient(circle at var(--x, 50%) var(--y, 45%), #ffffff20, transparent 45%),
+      linear-gradient(145deg, #ffffff0b, #ffffff02 48%, #ffffff10);
+    -webkit-backdrop-filter: blur(.45px) saturate(1.16) contrast(1.04);
+    backdrop-filter: blur(.45px) saturate(1.16) contrast(1.04);
+    box-shadow: inset 0 0 12px #ffffff12;
+    transition: opacity 180ms ease;
+  }
+  .glass::before, .glass::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .glass::before {
+    background: radial-gradient(ellipse at var(--x, 50%) var(--y, 45%), #ffffff46, transparent 62%);
+    opacity: .55;
+  }
+  .glass::after {
+    background: linear-gradient(115deg, transparent 43%, #ffffff4a 49%, #ffffff16 51%, transparent 57%);
+    opacity: 0;
+    transform: translateX(-35%);
+    transition: opacity 220ms ease, transform 600ms cubic-bezier(.16, 1, .3, 1);
+  }
+  .lens-rim { z-index: 4; overflow: visible; }
+  .rim-path { filter: drop-shadow(0 0 1px #fff8); }
+  .ripple { z-index: 5; }
+  .ripple-wave {
+    position: absolute;
+    width: calc(var(--lens-radius, 24px) * 1.7);
+    aspect-ratio: 1;
+    left: var(--ripple-x, 50%);
+    top: var(--ripple-y, 50%);
+    border: 1px solid #ffffffa0;
+    border-radius: 50%;
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(.2);
+  }
+  .lens-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+  [data-active] .refraction { opacity: .42; }
+  [data-active] .ascii { opacity: .82; }
+  [data-active] .glass { opacity: .78; }
+  [data-active] .lens-rim { opacity: 1; }
+  [data-active] .glass::after { opacity: .72; transform: translateX(35%); }
+  [data-press] .glass { opacity: .95; }
+  [data-press] .rim-path { stroke-width: .005; }
+  [data-press] .ripple-wave { animation: lens-ripple 460ms cubic-bezier(.16, 1, .3, 1) both; }
+  @keyframes lens-ripple {
+    0% { opacity: .72; transform: translate(-50%, -50%) scale(.2); }
+    100% { opacity: 0; transform: translate(-50%, -50%) scale(1.8); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .refraction, .ascii, .glass, .glass::after { transition: none; }
+    [data-press] .ripple-wave { animation: none; }
+  }
+  @media (pointer: coarse) {
+    button { cursor: pointer; }
+  }
+</style>
+
+<script>
+  const CONFIG = {
+    radius: { min: 24, ratio: 0.15, max: 74 },
+    spring: { stiffness: 220, damping: 27 },
+    refractionScale: 4.5,
+    squashForce: 0.14,
+    squashVelocity: 900,
+    noise: { speed: 1.15, amount: 0.024 },
+    feather: 0.004,
+    idleBreath: 0.008,
+    hoverScale: 1.04,
+    points: 28,
+    ascii: { sampleWidth: 144, sampleHeight: 96, canvasSize: 1152 },
+  } as const;
+
+  class PortraitLens extends HTMLElement {
+    private stop?: () => void;
+
+    connectedCallback() {
+      const button = this.querySelector('button')!;
+      const photo = this.querySelector<HTMLImageElement>('.portrait-photo')!;
+      const refraction = this.querySelector<HTMLImageElement>('.refraction')!;
+      const canvas = this.querySelector<HTMLCanvasElement>('.ascii')!;
+      const maskPath = this.querySelector<SVGPathElement>('.mask-path')!;
+      const rimPath = this.querySelector<SVGPathElement>('.rim-path')!;
+      const feather = this.querySelector<SVGFEGaussianBlurElement>('#portrait-lens-feather feGaussianBlur')!;
+      const displacement = this.querySelector<SVGFEDisplacementMapElement>('#portrait-lens-refraction feDisplacementMap')!;
+      const ripple = this.querySelector<HTMLElement>('.ripple')!;
+      const events = new AbortController();
+      const options = { signal: events.signal };
+      const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+      const coarsePointer = matchMedia('(pointer: coarse)');
+      const activeAnimations = new Set<Animation>();
+      let prepared = false;
+      let pinned = false;
+      let pointerInside = false;
+      let active = false;
+      let hasPosition = false;
+      let frame = 0;
+      let lastFrame = 0;
+      let elapsed = 0;
+      let width = 0;
+      let height = 0;
+      let radius: number = CONFIG.radius.min;
+      let position = { x: 0, y: 0 };
+      let target = { x: 0, y: 0 };
+      let velocity = { x: 0, y: 0 };
+
+      displacement.setAttribute('scale', String(CONFIG.refractionScale));
+      feather.setAttribute('stdDeviation', String(CONFIG.feather));
+
+      const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
+
+      const resize = () => {
+        const bounds = photo.getBoundingClientRect();
+        width = bounds.width;
+        height = bounds.height;
+        if (!width || !height) return;
+        radius = clamp(Math.min(width, height) * CONFIG.radius.ratio, CONFIG.radius.min, CONFIG.radius.max);
+        button.style.setProperty('--lens-radius', `${radius}px`);
+        if (!hasPosition) {
+          position = target = { x: width / 2, y: height / 2 };
+          hasPosition = true;
+          drawShape(0, 0);
+        }
+      };
+
+      // Sample in image coordinates so the photo and glyphs share the same crop at every size.
+      const prepare = () => {
+        if (prepared || !photo.naturalWidth) return;
+        const sample = document.createElement('canvas');
+        sample.width = CONFIG.ascii.sampleWidth;
+        sample.height = CONFIG.ascii.sampleHeight;
+        const sampler = sample.getContext('2d');
+        const ink = canvas.getContext('2d');
+        if (!sampler || !ink) return;
+
+        sampler.drawImage(photo, 0, 0, sample.width, sample.height);
+        const pixels = sampler.getImageData(0, 0, sample.width, sample.height).data;
+        canvas.width = CONFIG.ascii.canvasSize;
+        canvas.height = CONFIG.ascii.canvasSize;
+        ink.font = '12px monospace';
+        ink.textBaseline = 'top';
+        const ramp = '.:-=+*#%@';
+        for (let row = 0; row < sample.height; row++) {
+          for (let column = 0; column < sample.width; column++) {
+            const offset = (row * sample.width + column) * 4;
+            if (!pixels[offset + 3]) continue;
+            const light = pixels[offset] / 255;
+            const x = column * 8;
+            const y = row * 12;
+            ink.globalAlpha = pixels[offset + 3] / 255;
+            ink.fillStyle = '#0c0c0d';
+            ink.fillRect(x, y, 8, 12);
+            const shade = Math.round(65 + 190 * Math.sqrt(light));
+            ink.fillStyle = `rgb(${shade} ${shade} ${shade})`;
+            ink.fillText(ramp[Math.min(8, Math.floor(light * 9))], x, y);
+          }
+        }
+        ink.globalAlpha = 1;
+        prepared = true;
+      };
+
+      const drawShape = (phase: number, squash: number) => {
+        if (!width || !height) return;
+        const direction = Math.atan2(velocity.y, velocity.x);
+        const breathe = reduceMotion.matches ? 1 : 1 + Math.sin(phase * 0.9) * CONFIG.idleBreath;
+        const size = radius * breathe * (pointerInside ? CONFIG.hoverScale : 1);
+        const path: string[] = [];
+
+        for (let index = 0; index < CONFIG.points; index++) {
+          const angle = (index / CONFIG.points) * Math.PI * 2;
+          const along = Math.cos(angle - direction);
+          const across = Math.sin(angle - direction);
+          const stretch = squash * (along * along - across * across * 0.42);
+          const noise = reduceMotion.matches ? 0 : (
+            Math.sin(angle * 3 + phase * CONFIG.noise.speed) * CONFIG.noise.amount
+            + Math.sin(angle * 5 - phase * CONFIG.noise.speed * 0.72) * CONFIG.noise.amount * 0.42
+          );
+          const radial = size * (1 + stretch + noise);
+          const x = (position.x + Math.cos(angle) * radial) / width;
+          const y = (position.y + Math.sin(angle) * radial) / height;
+          path.push(`${index === 0 ? 'M' : 'L'}${x.toFixed(4)} ${y.toFixed(4)}`);
+        }
+
+        const shape = `${path.join(' ')} Z`;
+        maskPath.setAttribute('d', shape);
+        rimPath.setAttribute('d', shape);
+        button.style.setProperty('--x', `${(position.x / width) * 100}%`);
+        button.style.setProperty('--y', `${(position.y / height) * 100}%`);
+      };
+
+      const stopFrame = () => {
+        if (frame) cancelAnimationFrame(frame);
+        frame = 0;
+        lastFrame = 0;
+      };
+
+      const tick = (now: number) => {
+        frame = 0;
+        if (!active || document.hidden) return;
+        const dt = lastFrame ? Math.min((now - lastFrame) / 1000, 0.032) : 1 / 60;
+        lastFrame = now;
+        elapsed += dt;
+
+        if (reduceMotion.matches) {
+          position = { ...target };
+          velocity = { x: 0, y: 0 };
+          drawShape(0, 0);
+          return;
+        }
+
+        const ax = (target.x - position.x) * CONFIG.spring.stiffness - velocity.x * CONFIG.spring.damping;
+        const ay = (target.y - position.y) * CONFIG.spring.stiffness - velocity.y * CONFIG.spring.damping;
+        velocity.x += ax * dt;
+        velocity.y += ay * dt;
+        position.x += velocity.x * dt;
+        position.y += velocity.y * dt;
+        const speed = Math.hypot(velocity.x, velocity.y);
+        const squash = Math.min(speed / CONFIG.squashVelocity, 1) * CONFIG.squashForce;
+        drawShape(elapsed, squash);
+        frame = requestAnimationFrame(tick);
+      };
+
+      const startFrame = () => {
+        if (reduceMotion.matches) {
+          position = { ...target };
+          velocity = { x: 0, y: 0 };
+          drawShape(0, 0);
+          return;
+        }
+        if (!frame && active && !document.hidden) frame = requestAnimationFrame(tick);
+      };
+
+      const setActive = (next: boolean) => {
+        if (active === next) return;
+        active = next;
+        button.toggleAttribute('data-active', next);
+        if (next) {
+          prepare();
+          startFrame();
+        } else {
+          stopFrame();
+          velocity = { x: 0, y: 0 };
+        }
+      };
+
+      const moveTarget = (clientX: number, clientY: number) => {
+        const bounds = photo.getBoundingClientRect();
+        if (!bounds.width || !bounds.height) return;
+        target = {
+          x: clamp(clientX - bounds.left, 0, bounds.width),
+          y: clamp(clientY - bounds.top, 0, bounds.height),
+        };
+        if (!hasPosition) {
+          position = { ...target };
+          hasPosition = true;
+        }
+      };
+
+      const point = (event: PointerEvent) => {
+        if (event.pointerType === 'touch' || coarsePointer.matches || pinned) return;
+        pointerInside = true;
+        moveTarget(event.clientX, event.clientY);
+        setActive(true);
+        if (reduceMotion.matches) startFrame();
+      };
+
+      const fireRipple = (event: PointerEvent) => {
+        if (reduceMotion.matches || event.pointerType === 'touch' || coarsePointer.matches) return;
+        const bounds = photo.getBoundingClientRect();
+        const wave = document.createElement('span');
+        wave.className = 'ripple-wave';
+        wave.style.setProperty('--ripple-x', `${clamp((event.clientX - bounds.left) / bounds.width, 0, 1) * 100}%`);
+        wave.style.setProperty('--ripple-y', `${clamp((event.clientY - bounds.top) / bounds.height, 0, 1) * 100}%`);
+        ripple.append(wave);
+        const animation = wave.animate(
+          [
+            { opacity: 0.7, transform: 'translate(-50%, -50%) scale(.2)' },
+            { opacity: 0, transform: 'translate(-50%, -50%) scale(1.8)' },
+          ],
+          { duration: 460, easing: 'cubic-bezier(.16, 1, .3, 1)', fill: 'both' },
+        );
+        activeAnimations.add(animation);
+        animation.onfinish = () => {
+          wave.remove();
+          activeAnimations.delete(animation);
+        };
+      };
+
+      button.addEventListener('pointermove', point, options);
+      button.addEventListener('pointerdown', (event) => {
+        if (event.pointerType === 'touch' || coarsePointer.matches) return;
+        button.setAttribute('data-press', '');
+        point(event);
+        fireRipple(event);
+      }, options);
+      button.addEventListener('pointerup', () => button.removeAttribute('data-press'), options);
+      button.addEventListener('pointercancel', () => button.removeAttribute('data-press'), options);
+
+      button.addEventListener('pointerleave', () => {
+        pointerInside = false;
+        if (!pinned) setActive(false);
+      }, options);
+
+      button.addEventListener('click', (event) => {
+        if (coarsePointer.matches && event.detail !== 0) return;
+        if (event.detail === 0 || coarsePointer.matches) {
+          const bounds = photo.getBoundingClientRect();
+          target = { x: bounds.width / 2, y: bounds.height / 2 };
+          position = { ...target };
+          hasPosition = true;
+          drawShape(0, 0);
+        }
+        pinned = !pinned;
+        button.setAttribute('aria-pressed', String(pinned));
+        if (!pinned && !pointerInside) setActive(false);
+        else setActive(true);
+      }, options);
+
+      button.addEventListener('blur', () => {
+        pinned = false;
+        pointerInside = false;
+        button.setAttribute('aria-pressed', 'false');
+        setActive(false);
+      }, options);
+      button.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') {
+          pinned = false;
+          pointerInside = false;
+          button.setAttribute('aria-pressed', 'false');
+          setActive(false);
+        }
+      }, options);
+
+      const onVisibilityChange = () => {
+        if (document.hidden) stopFrame();
+        else startFrame();
+      };
+      document.addEventListener('visibilitychange', onVisibilityChange, options);
+      reduceMotion.addEventListener('change', () => {
+        velocity = { x: 0, y: 0 };
+        if (active) startFrame();
+      }, options);
+      photo.addEventListener('load', () => {
+        resize();
+        if (active) prepare();
+      }, options);
+
+      const resizeObserver = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(resize);
+      resizeObserver?.observe(photo);
+      window.addEventListener('resize', resize, options);
+      resize();
+
+      this.stop = () => {
+        events.abort();
+        stopFrame();
+        resizeObserver?.disconnect();
+        for (const animation of activeAnimations) animation.cancel();
+        activeAnimations.clear();
+      };
+    }
+
+    disconnectedCallback() { this.stop?.(); }
+  }
+  if (!customElements.get('portrait-lens')) customElements.define('portrait-lens', PortraitLens);
+</script>

@@ -1,7 +1,7 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import { Icon } from "astro-icon/components";
-import Asciiart from "../components/Asciiart.astro";
+import PortraitLens from "../components/PortraitLens.astro";
 
 const skills = [
   "astro",
@@ -20,145 +20,182 @@ const skills = [
 ---
 
 <Layout title="About Rodrigo" description="Learn more about me, a software engineer with experience in backend and full-stack development." keywords="Rodrigo Jose,about,software engineer,backend,fullstack">
-  <div class="about-background absolute inset-0 overflow-hidden pointer-events-none">
-    <div
-      class="about-grid absolute inset-0 opacity-10"
-      style="
-          background-image: radial-gradient(white 1px, transparent 1px);
-          background-size: 20px 20px;
-          mask-image: 
-            radial-gradient(circle at 20% 30%, black 0%, transparent 40%),
-            radial-gradient(circle at 80% 70%, black 0%, transparent 35%),
-            radial-gradient(circle at 50% 10%, black 0%, transparent 25%);
-          -webkit-mask-image: 
-            radial-gradient(circle at 20% 30%, black 0%, transparent 40%),
-            radial-gradient(circle at 80% 70%, black 0%, transparent 35%),
-            radial-gradient(circle at 50% 10%, black 0%, transparent 25%);
-        "
-    >
-    </div>
+  <div class="about-page">
+    <section id="about" aria-labelledby="about-title">
+      <header class="intro-heading">
+        <p class="section-label">About me</p>
+        <h1 id="about-title">Rodrigo Jose</h1>
+      </header>
+      <div class="portrait-stage"><PortraitLens /></div>
+      <div class="intro-copy">
+        <p class="lead">I'm a Software Engineer.</p>
+        <p>I started programming at 12. Today, I'm studying Computer Science at Anhembi Morumbi University (UAM). I currently work at Nubank as an apprentice. I really enjoy reading manga, watching anime, and learning new languages; right now, I’m focusing on improving my English and continuing my study of Japanese.</p>
+      </div>
+    </section>
+
+    <section id="education" aria-labelledby="education-title" data-section-reveal>
+      <h2 class="section-label" id="education-title">Education</h2>
+      <div class="degree">
+        <h3>Computer Science</h3>
+        <p>Anhembi Morumbi University (UAM)</p>
+      </div>
+      <p class="date">02/2025 – Present</p>
+    </section>
+
+    <section id="skills" aria-labelledby="skills-title" data-section-reveal>
+      <div class="skills-story">
+        <h2 class="section-label" id="skills-title">Skills</h2>
+        <p class="lead">I am passionate about exploring technology and teaching myself new languages.</p>
+        <p>Currently, I am deepening my knowledge in Programming, Cybersecurity, and Pentesting. To support my international growth, I am focused on mastering English, with plans to challenge myself with Mandarin in the future.</p>
+      </div>
+      <div class="skills-index">
+        <h3>Languages</h3>
+        <dl><div><dt>Japanese</dt><dd>N5 (Basic)</dd></div><div><dt>English</dt><dd>Advanced</dd></div></dl>
+        <h3>Stack</h3>
+        <ul class="stack">
+          {skills.map(skill => <li title={skill}><Icon name={`devicon-plain:${skill}`} aria-hidden="true" /><span class="sr-only">{skill}</span></li>)}
+        </ul>
+      </div>
+    </section>
   </div>
-  <section id="about" class="flex flex-col md:flex-row w-full gap-12 mb-10">
-    <div
-      class="flex flex-col items-center md:items-start justify-center w-full text-gray-100"
-    >
-      <div
-        class="flex gap-8 items-center text-4xl font-medium text-pretty p-4 font-mono"
-      >
-        <Icon name="mdi:person" />
-        <h1>About me</h1>
-      </div>
-      <p
-        class="text-pretty mt-2 text-gray-100 md:w-1/2 w-3/4 font-mono text-lg text-whiterounded"
-      >
-        My name is Rodrigo! I'm a Back-end Developer/Software Engineer. I've
-        been studying programming since I was 12 years old and I'm currently
-        pursuing a degree in Computer Science at Anhembi Morumbi University
-        (UAM)
-        <span
-          class="inline-block h-5 w-2 bg-gray-100 animate-pulse align-middle ml-1"
-        ></span>
-      </p>
-    </div>
-    <div
-      class="flex items-center justify-center w-full md:w-1/4 opacity-35"
-      transition:animate="slide"
-    >
-      <Asciiart />
-    </div>
-  </section>
-
-  <section
-    id="education"
-    class="flex w-full flex-col gap-5 py-6 text-gray-200 md:flex-row md:items-center md:justify-between md:gap-10"
-  >
-    <div class="flex shrink-0 items-center gap-4 font-mono text-2xl font-medium">
-      <Icon name="mdi:school-outline" />
-      <h2>Education</h2>
-    </div>
-    <div class="flex w-full flex-col gap-1 font-mono md:max-w-2xl md:flex-row md:items-center md:justify-between md:gap-8">
-      <div>
-        <h3 class="font-bold text-white">Computer Science</h3>
-        <p class="text-neutral-300">Anhembi Morumbi University (UAM)</p>
-      </div>
-      <span class="text-sm text-neutral-500">02/2025 - Present</span>
-    </div>
-  </section>
-
-  <section
-    id="skills"
-    class="flex flex-col md:flex-row-reverse items-center justify-center w-full mb-10 mt-10 text-gray-300"
-  >
-    <div
-      class="flex flex-col items-center md:items-end justify-center text-gray-200"
-    >
-      <div
-        class="flex gap-8 items-center text-4xl font-medium text-pretty p-4 font-mono"
-      >
-        <h1>Skills</h1>
-        <Icon name="mdi:spider-web" />
-      </div>
-      <p
-        class="text-pretty mt-2 text-gray-100 md:w-1/2 w-3/4 font-mono text-lg text-whiterounded"
-      >
-        I am passionate about exploring technology and teaching myself new
-        languages. Currently, I am deepening my knowledge in Programming,
-        Cybersecurity, and Pentesting. To support my international growth, I am
-        focused on mastering English, with plans to challenge myself with
-        Mandarin in the future.
-        <span
-          class="inline-block h-5 w-2 bg-gray-100 animate-pulse align-middle ml-1"
-        ></span>
-      </p>
-    </div>
-    <div
-      class="w-full text-gray-200 flex flex-col mt-10 md:mt-0 md:flex-col md:items-start items-center justify-center gap-4"
-      transition:animate="slide"
-    >
-      <div>
-        <span class="font-mono text-neutral-500">languages:</span>
-        <ul class="flex flex-col text-neutral-200">
-          <li class="flex gap-4">
-            Japanse:<p class="font-bold text-white">N5(Basic)</p>
-          </li>
-          <li class="flex gap-4">
-            English:<p class="font-bold text-white">Advanced</p>
-          </li>
-        </ul>
-      </div>
-      <div>
-        <span class="font-mono text-neutral-500">stacks:</span>
-        <ul class="text-2xl flex flex-wrap gap-2">
-          {
-            skills.map((skill) => (
-              <li>
-                <Icon name={`devicon-plain:${skill}`} />
-              </li>
-            ))
-          }
-        </ul>
-      </div>
-    </div>
-  </section>
 </Layout>
 
 <style>
-  .about-grid {
-    animation: about-grid-drift 28s linear infinite;
+  .about-page {
+    position: relative;
+    isolation: isolate;
+    container-type: inline-size;
+    --ink: #f5f5f5;
+    --body: #c2c2c2;
+    --muted: #a3a3a3;
+    --gutter: clamp(1.25rem, 4cqw, 3rem);
+    color: var(--ink);
+    padding-bottom: clamp(3rem, 7vw, 6rem);
   }
 
-  @keyframes about-grid-drift {
-    from {
-      transform: translate3d(0, 0, 0);
+  .about-page::before {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Crect width='2' height='2' fill='white' fill-opacity='.18'/%3E%3C/svg%3E");
+    background-size: 24px 24px;
+    content: "";
+    opacity: .18;
+    pointer-events: none;
+    animation: about-dots-drift 32s linear infinite;
+  }
+
+  @keyframes about-dots-drift {
+    to { transform: translate3d(24px, 24px, 0); }
+  }
+
+  #about {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: 52% 48%;
+    align-content: center;
+    min-height: clamp(26rem, 63cqw, 38rem);
+    padding-block: 1.25rem;
+    view-timeline-name: --about-intro;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .intro-heading,
+    .intro-copy,
+    .portrait-stage > portrait-lens {
+      animation: about-intro-reveal 620ms cubic-bezier(0.16, 1, 0.3, 1) both;
     }
-    to {
-      transform: translate3d(20px, 20px, 0);
+
+    .intro-heading { animation-delay: 40ms; }
+    .portrait-stage > portrait-lens { animation-delay: 120ms; }
+    .intro-copy { animation-delay: 190ms; }
+
+    @keyframes about-intro-reveal {
+      from { opacity: 0; translate: 0 16px; }
+      to { opacity: 1; translate: 0 0; }
     }
   }
+
+  .intro-heading, .intro-copy { grid-column: 1; z-index: 1; }
+  .section-label, .skills-index h3, .date {
+    font: 500 .8rem/1.5 ui-monospace, monospace;
+    color: var(--muted);
+  }
+  .section-label, .skills-index h3 { letter-spacing: .035em; }
+  h1 {
+    margin: .7rem 0 1.4rem;
+    font-size: clamp(2.5rem, 7.8cqw, 4.25rem);
+    font-weight: 750;
+    letter-spacing: -.065em;
+    line-height: 1.02;
+    text-wrap: balance;
+  }
+  .intro-copy, .skills-story { max-width: 52ch; }
+  .intro-copy p, .skills-story p, .degree p, dl {
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--body);
+  }
+  .intro-copy .lead, .skills-story .lead, .degree h3 {
+    color: var(--ink);
+    font-size: clamp(1.12rem, 2.25cqw, 1.375rem);
+    font-weight: 550;
+    line-height: 1.35;
+    letter-spacing: -.025em;
+  }
+  .lead { margin-bottom: .75rem; }
+  .portrait-stage {
+    position: absolute; width: 54%; right: -2%; top: 50%;
+    transform: translateY(-50%);
+    mask-image: linear-gradient(to bottom, black 58%, transparent 99%),
+      linear-gradient(to right, transparent, black 12%, black 86%, transparent);
+    mask-composite: intersect;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .portrait-stage {
+        animation: portrait-drift 1ms linear both;
+        animation-timeline: --about-intro;
+        animation-range: exit 0% exit 100%;
+      }
+      @keyframes portrait-drift { from { translate: 0 0; } to { translate: 0 2.5rem; } }
+    }
+  }
+
+  #education {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) auto;
+    gap: var(--gutter); align-items: baseline;
+    padding-block: 2rem; border-block: 1px solid #30303350;
+  }
+  .degree p { margin-top: .3rem; }
+  .date { white-space: nowrap; }
+  #skills {
+    display: flex;
+    justify-content: space-between;
+    padding-top: clamp(2rem, 7cqw, 4rem);
+  }
+  .skills-story { grid-column: 2; }
+  .skills-story .section-label { margin-bottom: 1.2rem; }
+  .skills-index { grid-column: 1; grid-row: 1; }
+  dl { margin: .8rem 0 1.7rem; }
+  dl div { display: flex; align-items: baseline; gap: 1rem; margin-top: .3rem; }
+  dt { min-width: 4.5rem; }
+  dd { color: var(--muted); font-size: .9rem; }
+  .stack { display: flex; flex-wrap: wrap; gap: .8rem; max-width: 18rem; font-size: 1.45rem; margin-top: 1rem; }
 
   @media (prefers-reduced-motion: reduce) {
-    .about-grid {
-      animation: none;
-    }
+    .about-page::before { animation: none; }
+  }
+
+  @container (max-width: 37rem) {
+    #about { min-height: 0; grid-template-columns: 51% 49%; grid-template-rows: auto auto; padding: 0 0 2rem; }
+    .intro-heading { align-self: center; }
+    h1 { max-width: 6ch; margin: .6rem 0; font-size: clamp(2.55rem, 11cqw, 4rem); }
+    .portrait-stage { position: relative; inset: auto; align-self: center; grid-column: 2; grid-row: 1; width: 100%; transform: none; }
+    .intro-copy { grid-column: 1 / -1; margin-top: 1.25rem; max-width: 100%; }
+    #education { grid-template-columns: 1fr; gap: .55rem; padding-block: 1.5rem; }
+    #skills { grid-template-columns: 1fr; row-gap: 1.8rem; }
+    .skills-story, .skills-index { grid-column: 1; grid-row: auto; }
   }
 </style>
