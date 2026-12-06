@@ -116,6 +116,9 @@
   [data-active] .glass { opacity: .78; }
   [data-active] .lens-rim { opacity: 1; }
   [data-active] .glass::after { opacity: .72; transform: translateX(35%); }
+  portrait-lens[data-route-transition] .glass,
+  portrait-lens[data-route-transition] .lens-rim { opacity: 0 !important; }
+  portrait-lens[data-route-transition] .ascii { opacity: .3 !important; }
   [data-press] .glass { opacity: .95; }
   [data-press] .rim-path { stroke-width: .005; }
   [data-press] .ripple-wave { animation: lens-ripple 460ms cubic-bezier(.16, 1, .3, 1) both; }
@@ -179,6 +182,13 @@
       let position = { x: 0, y: 0 };
       let target = { x: 0, y: 0 };
       let velocity = { x: 0, y: 0 };
+
+      document.addEventListener("portfolio:route-transition-start", () => {
+        this.setAttribute("data-route-transition", "");
+      }, options);
+      document.addEventListener("astro:page-load", () => {
+        this.removeAttribute("data-route-transition");
+      }, options);
 
       displacement.setAttribute('scale', String(CONFIG.refractionScale));
       feather.setAttribute('stdDeviation', String(CONFIG.feather));

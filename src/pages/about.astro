@@ -104,7 +104,8 @@ const skills = [
     .intro-heading,
     .intro-copy,
     .portrait-stage > portrait-lens {
-      animation: about-intro-reveal 620ms cubic-bezier(0.16, 1, 0.3, 1) both;
+      animation: about-intro-reveal var(--motion-reveal-duration, 620ms)
+        var(--motion-reveal-easing, cubic-bezier(0.16, 1, 0.3, 1)) both;
     }
 
     .intro-heading { animation-delay: 40ms; }

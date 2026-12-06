@@ -7,6 +7,7 @@ const currentPath = Astro.url.pathname;
 <nav
   class="flex justify-between items-start gap-3 text-white p-5 flex-row"
   aria-label="Primary navigation"
+  data-primary-nav
 >
   <a href="/" class="border-r-2 border-gray-600 pr-6" aria-label="Rodrigo Jose home">Rodrigo Jose</a>
   <div class="flex items-center justify-center gap-4 sm:flex-col-reverse">
@@ -21,6 +22,8 @@ const currentPath = Astro.url.pathname;
     >
       <a
         href="/"
+        data-astro-prefetch
+        data-nav-item
         class="group relative transition duration-300 text-zinc-300 hover:text-white"
         aria-current={currentPath === "/" ? "page" : undefined}
         >home
@@ -30,6 +33,8 @@ const currentPath = Astro.url.pathname;
       </a>
       <a
         href="/about"
+        data-astro-prefetch
+        data-nav-item
         class="group relative transition duration-300 text-zinc-300 hover:text-white"
         aria-current={currentPath === "/about" ? "page" : undefined}
       >
@@ -40,6 +45,8 @@ const currentPath = Astro.url.pathname;
       </a>
       <a
         href="/projects"
+        data-astro-prefetch
+        data-nav-item
         class="group relative transition duration-300 text-zinc-300 hover:text-white"
         aria-current={currentPath === "/projects" ? "page" : undefined}
         >projects
@@ -49,6 +56,8 @@ const currentPath = Astro.url.pathname;
       </a>
       <a
         href="/contact"
+        data-astro-prefetch
+        data-nav-item
         class="group relative transition duration-300 text-zinc-300 hover:text-white"
         aria-current={currentPath === "/contact" ? "page" : undefined}
         >contact me
@@ -82,6 +91,9 @@ const currentPath = Astro.url.pathname;
 </nav>
 
 <style>
+  [data-primary-nav] [data-nav-item][aria-current="page"] { color: white; }
+  [data-primary-nav] [data-nav-item][aria-current="page"] > span { transform: scaleX(1); opacity: .6; }
+
   .open-menu {
     display: flex;
     transform: translateY(0);
@@ -103,6 +115,9 @@ const currentPath = Astro.url.pathname;
     const iconOpen = document.getElementById("icon-open");
     const iconClose = document.getElementById("icon-close");
     const navbarContainer = document.getElementById("navbar-container");
+
+    if (menuButton?.dataset.menuInitialized === "true") return;
+    if (menuButton) menuButton.dataset.menuInitialized = "true";
 
     menuButton?.addEventListener("click", () => {
       const isOpen = navbarContainer?.classList.toggle("open-menu");
@@ -131,5 +146,5 @@ const currentPath = Astro.url.pathname;
     });
   };
 
-  document.addEventListener("astro:page-load", initMenu);
+  initMenu();
 </script>
