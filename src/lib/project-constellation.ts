@@ -62,6 +62,11 @@ function setupProjectModal(root: HTMLElement) {
   const title = root.querySelector<HTMLElement>("[data-dialog-title]");
   const description = root.querySelector<HTMLElement>("[data-dialog-description]");
   const stacks = root.querySelector<HTMLElement>("[data-dialog-stacks]");
+  const stackTemplates = new Map(
+    Array.from(root.querySelectorAll<HTMLTemplateElement>("template[data-stack-project]"), (template) =>
+      [template.dataset.stackProject, template.content] as const,
+    ),
+  );
   const demo = root.querySelector<HTMLAnchorElement>("[data-dialog-demo]");
   const repository = root.querySelector<HTMLAnchorElement>("[data-dialog-repository]");
   const detail = root.querySelector<HTMLAnchorElement>("[data-dialog-detail]");
@@ -90,12 +95,8 @@ function setupProjectModal(root: HTMLElement) {
     description.textContent = project.description;
     image.src = project.image;
     image.alt = `${project.name} preview`;
-    stacks.replaceChildren(...project.stacks.map((stack) => {
-      const tag = document.createElement("span");
-      tag.className = "project-tag";
-      tag.textContent = stack;
-      return tag;
-    }));
+    const stackTemplate = stackTemplates.get(project.id);
+    stacks.replaceChildren(...(stackTemplate ? [stackTemplate.cloneNode(true)] : []));
 
     const setLink = (link: HTMLAnchorElement | null, href: string | undefined, label?: string) => {
       if (!link) return;

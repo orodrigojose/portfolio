@@ -22,11 +22,12 @@ export const projects: Project[] = [
     x: 49,
     y: 46,
     demoUrl: "https://rodrigojose.dev/",
+    repositoryUrl: "https://github.com/orodrigojose/portfolio",
   },
   {
     id: "senjuhair",
     name: "Senjuhair",
-    description: "Developed the visual identity and landing page to enhance lead generation and professional presentation.",
+    description: "Designed Senjuhair’s visual identity and built a landing page and a custom link hub. Visitors can explore the studio’s services and products and take a 360° tour of the space. The site recorded more than 334 visits in its first few hours after launch.",
     image: "/projects/senju.png",
     stacks: ["astro", "typescript", "tailwindcss"],
     x: 26,
@@ -47,11 +48,13 @@ export const projects: Project[] = [
   {
     id: "glucolog",
     name: "Glucolog",
-    description: "A microservices architecture for recording glucose data through messaging bots. Kafka coordinates events between webhook, AI analysis, and registration services, enabling weekly and monthly insights.",
+    description: "Glucolog lets users log blood glucose readings through messaging bots and review weekly and monthly trends. It uses an event-driven architecture with Kafka connecting separate services for message intake, AI-assisted analysis, and record storage. A CI/CD pipeline automates integration and delivery.",
     image: "/projects/glucolog.png",
     stacks: ["java", "nodejs", "typescript", "postgresql"],
     x: 70,
     y: 70,
     repositoryUrl: "https://github.com/orodrigojose/gluco",
+    detailUrl: "https://lnkd.in/p/dNz_Xxin",
+    detailLabel: "Read the LinkedIn post",
   },
 ];

@@ -1,5 +1,5 @@
 ---
-import { Icon } from "astro-icon/components";
+import ProjectStack from "./ProjectStack.astro";
 
 interface Props {
   name: string;
@@ -24,16 +24,8 @@ const project: Props = Astro.props;
   </header>
   <div class="flex flex-1 flex-col gap-5 p-4">
     <p class="text-pretty text-sm leading-relaxed text-neutral-300">{project.description}</p>
-    <div class="mt-auto flex items-center justify-between gap-3">
-      <span class="text-xs text-neutral-400">made w/</span>
-      <ul class="flex flex-wrap justify-end gap-2 text-xl text-neutral-300">
-        {project.stacks.map((stack, index) => (
-          <li class="scroll-icon" style={`--icon-order: ${index}`}>
-            <Icon name={`lineicons:${stack}`} aria-hidden="true" />
-            <span class="sr-only">{stack}</span>
-          </li>
-        ))}
-      </ul>
+    <div class="mt-auto">
+      <ProjectStack stacks={project.stacks} />
     </div>
   </div>
 </a>
