@@ -18,11 +18,13 @@
     right: -1%;
     width: min(56%, 34rem);
     aspect-ratio: 1;
-    transform: translateY(-50%);
+    --vertical-offset: -50%;
+    transform: translate(var(--pointer-x, 0px), calc(var(--vertical-offset) + var(--pointer-y, 0px)));
     mask-image: linear-gradient(to right, transparent, black 19%);
   }
 
   @media (prefers-reduced-motion: no-preference) {
+    canvas { transition: transform 240ms ease-out; }
     @supports (animation-timeline: view()) and (animation-range: exit 0% exit 100%) {
       canvas {
         animation: lily-scroll 1ms linear both;
@@ -37,6 +39,10 @@
     }
   }
 
+  @media (prefers-reduced-motion: reduce) {
+    canvas { transform: translateY(var(--vertical-offset)); }
+  }
+
   @media (max-width: 767px) {
     lily-background {
       background: radial-gradient(ellipse at 94% 21%, #ffffff17 0%, transparent 58%);
@@ -47,7 +53,7 @@
       right: -2.5rem;
       width: clamp(15.5rem, 65vw, 25rem);
       opacity: 0.65;
-      transform: none;
+      --vertical-offset: 0px;
       mask-image: radial-gradient(ellipse at 69% 36%, black 20%, transparent 71%);
     }
   }
@@ -69,11 +75,11 @@
 
 <script>
   import { drawLily, lilySize } from "../lib/lily-art";
+  import { prefersLightweightEffects } from "../lib/motion";
 
   const glyphs = " .:-=+*#%@";
   const sparks = ".:+*";
   const colors = ["#555555", "#787878", "#aaaaaa", "#d1d1d1", "#ffffff"];
-  const frameInterval = 1000 / 24;
   const entranceDuration = 1.6;
 
   interface Cell {
@@ -97,26 +103,33 @@
       const sourceContext = source.getContext("2d");
       const sampler = document.createElement("canvas");
       const samplerContext = sampler.getContext("2d");
-      if (!canvas || !context || !sourceContext || !samplerContext) return;
+      const atlas = document.createElement("canvas");
+      const atlasContext = atlas.getContext("2d");
+      if (!canvas || !context || !sourceContext || !samplerContext || !atlasContext) return;
 
       source.width = source.height = lilySize;
       drawLily(sourceContext);
 
       const hero = this.closest(".hero-section") ?? this;
       const motion = matchMedia("(prefers-reduced-motion: reduce)");
+      const lightweight = prefersLightweightEffects();
+      const frameInterval = 1000 / (lightweight ? 15 : 24);
       const events = new AbortController();
       const options = { signal: events.signal };
-      const pointer = { x: 0, y: 0, targetX: 0, targetY: 0 };
+      let pointer: PointerEvent | undefined;
+      let pointerFrame = 0;
       let width = 0;
       let cellWidth = 0;
       let cellHeight = 0;
+      let renderScale = 1;
+      let tile = 1;
       let flowerRows: Cell[][] = [];
       let frame = 0;
       let lastFrame: number | undefined;
-      let elapsed = 0;
+      let elapsed = motion.matches ? entranceDuration : 0;
       let visible = false;
 
-      const particles = Array.from({ length: 42 }, (_, index) => ({
+      const particles = Array.from({ length: lightweight ? 16 : 42 }, (_, index) => ({
         x: noise(index + 11),
         y: noise(index + 53),
         phase: noise(index + 101) * Math.PI * 2,
@@ -129,8 +142,8 @@
         context.clearRect(0, 0, width, width);
         const entrance = animated ? Math.min(time / entranceDuration, 1) : 1;
         const scan = animated ? (time * 0.32) % 1.65 - 0.25 : -1;
-        const swayX = animated ? Math.sin(time * 1.1) * 2.8 + pointer.x * 11 : 0;
-        const swayY = animated ? Math.sin(time * 0.77) * 2 + pointer.y * 7 : 0;
+        const swayX = animated ? Math.sin(time * 1.1) * 2.8 : 0;
+        const swayY = animated ? Math.sin(time * 0.77) * 2 : 0;
         const columns = sampler.width;
         const rows = sampler.height;
 
@@ -147,11 +160,12 @@
             const relativeX = column / columns;
             const wave = animated ? Math.sin(relativeX * 13 + relativeY * 7 - time * 2.4) * 0.05 : 0;
             const intensity = Math.max(0.15, Math.min(0.999, tone + light * 0.2 + wave));
-            const glyph = glyphs[Math.floor(intensity * glyphs.length)];
+            const glyph = Math.floor(intensity * glyphs.length);
+            const color = Math.floor(intensity * colors.length);
             const spread = (1 - entrance) * (relativeX - 0.53) * width * 0.28;
-
-            context.fillStyle = colors[Math.floor(intensity * colors.length)];
-            context.fillText(glyph, column * cellWidth + offset + spread, y);
+            const size = tile / renderScale;
+            context.drawImage(atlas, glyph * tile, color * tile, tile, tile,
+              column * cellWidth + offset + spread, y, size, size);
           }
         }
 
@@ -172,17 +186,20 @@
         context.globalAlpha = 1;
       };
 
-      const resize = () => {
-        width = canvas.getBoundingClientRect().width;
-        if (!width) return;
+      const resize = ([entry]: ResizeObserverEntry[]) => {
+        const nextWidth = entry.contentRect.width;
+        if (!nextWidth || nextWidth === width) return;
+        width = nextWidth;
 
-        const ratio = Math.min(devicePixelRatio || 1, 2);
+        const ratio = Math.min(devicePixelRatio || 1, lightweight ? 1 : 1.5);
         const side = Math.round(width * ratio);
         canvas.width = canvas.height = side;
-        context.setTransform(side / width, 0, 0, side / width, 0, 0);
+        renderScale = side / width;
+        context.setTransform(renderScale, 0, 0, renderScale, 0, 0);
 
-        sampler.width = Math.round(width / (width < 350 ? 4.2 : 5.4));
-        sampler.height = Math.round(sampler.width / 1.55);
+        const spacing = width < 350 ? 4.2 : 5.4;
+        sampler.width = Math.max(1, Math.round(width / (spacing * (lightweight ? 1.25 : 1))));
+        sampler.height = Math.max(1, Math.round(sampler.width / 1.55));
         cellWidth = width / sampler.width;
         cellHeight = width / sampler.height;
         samplerContext.drawImage(source, 0, 0, sampler.width, sampler.height);
@@ -201,20 +218,41 @@
           }
           return cells;
         });
+        const font = `${cellWidth / 0.61}px ui-monospace, monospace`;
         context.textBaseline = "top";
-        context.font = `${cellWidth / 0.61}px ui-monospace, monospace`;
+        context.font = font;
+        // Rasterize each glyph and color once per resize.
+        tile = Math.ceil(cellWidth * 2.5 * renderScale);
+        atlas.width = tile * glyphs.length;
+        atlas.height = tile * colors.length;
+        atlasContext.scale(renderScale, renderScale);
+        atlasContext.font = font;
+        atlasContext.textBaseline = "top";
+        colors.forEach((color, row) => {
+          atlasContext.fillStyle = color;
+          for (let column = 1; column < glyphs.length; column++) {
+            atlasContext.fillText(glyphs[column], column * tile / renderScale, row * tile / renderScale);
+          }
+        });
         render(elapsed, !motion.matches);
       };
 
       const tick = (now: number) => {
+        frame = 0;
         if (lastFrame === undefined || now - lastFrame >= frameInterval - 2) {
-          elapsed += lastFrame === undefined ? 0 : Math.min(now - lastFrame, 66) / 1000;
+          elapsed += lastFrame === undefined ? 0 : Math.min(now - lastFrame, 100) / 1000;
           lastFrame = now;
-          pointer.x += (pointer.targetX - pointer.x) * 0.15;
-          pointer.y += (pointer.targetY - pointer.y) * 0.15;
           render(elapsed, true);
         }
         frame = requestAnimationFrame(tick);
+      };
+
+      const resetPointer = () => {
+        cancelAnimationFrame(pointerFrame);
+        pointerFrame = 0;
+        pointer = undefined;
+        canvas.style.removeProperty("--pointer-x");
+        canvas.style.removeProperty("--pointer-y");
       };
 
       const updatePlayback = () => {
@@ -226,6 +264,7 @@
         cancelAnimationFrame(frame);
         frame = 0;
         lastFrame = undefined;
+        resetPointer();
         if (motion.matches) {
           elapsed = Math.max(elapsed, entranceDuration);
           render(elapsed, false);
@@ -242,16 +281,22 @@
       visibilityObserver.observe(canvas);
 
       hero.addEventListener("pointermove", (event) => {
-        if (!(event instanceof PointerEvent) || event.pointerType === "touch" || motion.matches) return;
-
-        const bounds = hero.getBoundingClientRect();
-        pointer.targetX = ((event.clientX - bounds.left) / bounds.width) * 2 - 1;
-        pointer.targetY = ((event.clientY - bounds.top) / bounds.height) * 2 - 1;
+        if (!(event instanceof PointerEvent) || event.pointerType === "touch"
+          || motion.matches || !visible || document.hidden) return;
+        pointer = event;
+        if (pointerFrame) return;
+        pointerFrame = requestAnimationFrame(() => {
+          pointerFrame = 0;
+          if (!pointer) return;
+          const bounds = hero.getBoundingClientRect();
+          if (!bounds.width || !bounds.height) return;
+          const x = ((pointer.clientX - bounds.left) / bounds.width) * 2 - 1;
+          const y = ((pointer.clientY - bounds.top) / bounds.height) * 2 - 1;
+          canvas.style.setProperty("--pointer-x", `${x * 11}px`);
+          canvas.style.setProperty("--pointer-y", `${y * 7}px`);
+        });
       }, { ...options, passive: true });
-
-      hero.addEventListener("pointerleave", () => {
-        pointer.targetX = pointer.targetY = 0;
-      }, options);
+      hero.addEventListener("pointerleave", resetPointer, options);
 
       motion.addEventListener("change", updatePlayback, options);
       document.addEventListener("visibilitychange", updatePlayback, options);
@@ -261,6 +306,7 @@
         resizeObserver.disconnect();
         visibilityObserver.disconnect();
         cancelAnimationFrame(frame);
+        resetPointer();
       };
     }
 

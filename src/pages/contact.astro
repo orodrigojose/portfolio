@@ -237,11 +237,6 @@ const contacts = [
       radial-gradient(circle at 20% 30%, black 0%, transparent 40%),
       radial-gradient(circle at 80% 70%, black 0%, transparent 35%),
       radial-gradient(circle at 50% 10%, black 0%, transparent 25%);
-    animation: contact-dots-drift 36s linear infinite;
-  }
-
-  @keyframes contact-dots-drift {
-    to { background-position: 20px 20px; }
   }
 
   .contact-section { gap: 1.4rem; }
@@ -309,8 +304,9 @@ const contacts = [
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .contact-background > div { animation: none; }
     .contact-link, .contact-arrow, .contact-submit, .contact-submit :global(svg), .contact-input { transition: none; }
     .contact-reveal-item { opacity: 1; transform: none; transition: none; }
+    .contact-link:hover, .contact-link:hover .contact-arrow,
+    .contact-submit:hover, .contact-submit:hover :global(svg) { transform: none; }
   }
 </style>

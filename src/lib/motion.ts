@@ -25,6 +25,13 @@ export const MOTION = {
   navigationTimeoutMs: 5000,
 } as const;
 
+// Some browsers omit or round these values. Use reported limits only.
+export function prefersLightweightEffects() {
+  const { hardwareConcurrency, deviceMemory } = navigator as Navigator & { deviceMemory?: number };
+  return (hardwareConcurrency > 0 && hardwareConcurrency <= 4)
+    || (deviceMemory !== undefined && deviceMemory <= 4);
+}
+
 const animation = (name: string, duration: string, easing: string, delay: string = "0ms") => ({
   name,
   duration,

@@ -144,6 +144,8 @@ const socialLinks = [
 </Layout>
 
 <script>
+  import { prefersLightweightEffects } from "../lib/motion";
+
   const updateAge = () => {
     const today = new Date();
     const birthdayThisYear = new Date(today.getFullYear(), 2, 30);
@@ -163,35 +165,60 @@ const socialLinks = [
       const slides = [...carousel.querySelectorAll<HTMLElement>("[data-impact-slide]")];
       const current = carousel.querySelector<HTMLElement>("[data-impact-current]");
       const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
-      let digitAnimations: Animation[] = [];
+      const lightweight = prefersLightweightEffects();
+      carousel.closest(".about-page")?.toggleAttribute("data-lightweight", lightweight);
+      const events = new AbortController();
+      const options = { signal: events.signal };
+      const animations = new Set<Animation>();
+      const rolledSlides = new WeakSet<HTMLElement>();
+      const shouldAnimate = () => !lightweight && !reducedMotion.matches && !document.hidden;
       let active = 0;
       let switching = false;
+
+      const cancelAnimations = () => {
+        for (const animation of animations) animation.cancel();
+        animations.clear();
+      };
+      const play = async (element: Element, keyframes: Keyframe[], timing: KeyframeAnimationOptions) => {
+        const animation = element.animate(keyframes, timing);
+        animations.add(animation);
+        try {
+          await animation.finished;
+        } catch (error) {
+          if (!(error instanceof DOMException) || error.name !== "AbortError") throw error;
+        } finally {
+          animations.delete(animation);
+        }
+        return animation;
+      };
       const rollMetric = () => {
-        digitAnimations.forEach((animation) => animation.cancel());
-        digitAnimations = [];
-        if (reducedMotion.matches) return;
-        digitAnimations = Array.from(slides[active].querySelectorAll(".digit-roll"), (roll, index) =>
-          roll.animate(
+        const slide = slides[active];
+        if (!shouldAnimate() || rolledSlides.has(slide)) return;
+        rolledSlides.add(slide);
+        slide.querySelectorAll(".digit-roll").forEach((roll, index) => {
+          void play(
+            roll,
             [{ transform: "translateY(0)" }, { transform: "translateY(calc(-100% + 1.15em))" }],
-            { duration: 1600, delay: index * 110, easing: "cubic-bezier(.25, .1, .15, 1)", fill: "backwards" },
-          ),
-        );
+            { duration: 1100, delay: index * 90, easing: "cubic-bezier(.25, .1, .15, 1)", fill: "backwards" },
+          );
+        });
       };
       const show = async (index: number) => {
         const next = (index + slides.length) % slides.length;
         if (next === active || switching) return;
         const direction = Math.sign(index - active);
-        const animate = !reducedMotion.matches;
+        cancelAnimations();
         switching = true;
-        if (animate) {
-          await slides[active].animate(
+        if (shouldAnimate()) {
+          const exit = await play(
+            slides[active],
             [{ opacity: 1, transform: "translateX(0)" },
              { opacity: 0, transform: `translateX(${-direction * 24}px)` }],
             { duration: 150, easing: "cubic-bezier(.4, 0, 1, 1)", fill: "forwards" },
-          ).finished.then((animation) => {
-            animation.cancel();
-          });
+          );
+          exit.cancel();
         }
+        if (events.signal.aborted) return;
         active = next;
         slides.forEach((slide, position) => {
           const selected = position === active;
@@ -204,37 +231,47 @@ const socialLinks = [
         });
         if (current) current.textContent = String(active + 1).padStart(2, "0");
         rollMetric();
-        if (animate) {
-          await slides[active].animate(
+        if (shouldAnimate()) {
+          await play(
+            slides[active],
             [{ opacity: 0, transform: `translateX(${direction * 36}px)` },
              { opacity: 1, transform: "translateX(0)" }],
             { duration: 360, easing: "cubic-bezier(.16, 1, .3, 1)" },
-          ).finished;
+          );
         }
         switching = false;
       };
       const initialMetric = slides[0].querySelector(".impact-counter");
-      if (initialMetric && "IntersectionObserver" in window) {
-        const observer = new IntersectionObserver(([entry]) => {
+      let observer: IntersectionObserver | undefined;
+      if (!lightweight && initialMetric && "IntersectionObserver" in window) {
+        observer = new IntersectionObserver(([entry], observer) => {
           if (!entry.isIntersecting) return;
           observer.disconnect();
           if (active === 0) rollMetric();
         });
         observer.observe(initialMetric);
-        document.addEventListener("astro:before-swap", () => observer.disconnect(), { once: true });
       }
+      reducedMotion.addEventListener("change", cancelAnimations, options);
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) cancelAnimations();
+      }, options);
+      document.addEventListener("astro:before-swap", () => {
+        events.abort();
+        observer?.disconnect();
+        cancelAnimations();
+      }, { once: true });
       carousel.addEventListener("click", (event) => {
         const button = (event.target as Element).closest<HTMLButtonElement>("button");
         if (!button) return;
         if (button.dataset.impactGo !== undefined) show(Number(button.dataset.impactGo));
         if (button.dataset.impactDirection) show(active + Number(button.dataset.impactDirection));
-      });
+      }, options);
       carousel.addEventListener("keydown", (event) => {
         if (!(event.target instanceof HTMLButtonElement)) return;
         if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
         event.preventDefault();
         show(active + (event.key === "ArrowRight" ? 1 : -1));
-      });
+      }, options);
     });
   };
   document.addEventListener("astro:page-load", initImpactCarousel);
@@ -262,11 +299,6 @@ const socialLinks = [
     content: "";
     opacity: .18;
     pointer-events: none;
-    animation: about-dots-drift 32s linear infinite;
-  }
-
-  @keyframes about-dots-drift {
-    to { transform: translate3d(24px, 24px, 0); }
   }
 
   #about {
@@ -281,9 +313,7 @@ const socialLinks = [
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    .intro-heading,
-    .intro-copy,
-    .portrait-stage > portrait-lens {
+    .about-page:not([data-lightweight]) :is(.intro-heading, .intro-copy, .portrait-stage > portrait-lens) {
       animation: about-intro-reveal var(--motion-reveal-duration, 620ms)
         var(--motion-reveal-easing, cubic-bezier(0.16, 1, 0.3, 1)) both;
     }
@@ -341,7 +371,7 @@ const socialLinks = [
   }
   @media (prefers-reduced-motion: no-preference) {
     @supports (animation-timeline: view()) {
-      .portrait-stage {
+      .about-page:not([data-lightweight]) .portrait-stage {
         animation: portrait-drift 1ms linear both;
         animation-timeline: --about-intro;
         animation-range: exit 0% exit 100%;
@@ -414,7 +444,6 @@ const socialLinks = [
   .stack { display: flex; flex-wrap: wrap; gap: .8rem; max-width: 18rem; font-size: 1.45rem; margin-top: 1rem; }
 
   @media (prefers-reduced-motion: reduce) {
-    .about-page::before { animation: none; }
     .impact-dots button::after, .impact-arrows button { transition: none; }
   }
 
